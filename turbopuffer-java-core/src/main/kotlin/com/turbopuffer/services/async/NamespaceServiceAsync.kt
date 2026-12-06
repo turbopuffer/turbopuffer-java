@@ -24,6 +24,7 @@ import com.turbopuffer.models.namespaces.NamespaceMultiQueryResponse
 import com.turbopuffer.models.namespaces.NamespacePollCopyFromParams
 import com.turbopuffer.models.namespaces.NamespaceQueryParams
 import com.turbopuffer.models.namespaces.NamespaceQueryResponse
+import com.turbopuffer.models.namespaces.NamespaceReadOnlyOptimizeParams
 import com.turbopuffer.models.namespaces.NamespaceRecallParams
 import com.turbopuffer.models.namespaces.NamespaceRecallResponse
 import com.turbopuffer.models.namespaces.NamespaceSchemaParams
@@ -35,6 +36,7 @@ import com.turbopuffer.models.namespaces.NamespaceUpdateSchemaParams
 import com.turbopuffer.models.namespaces.NamespaceUpdateSchemaResponse
 import com.turbopuffer.models.namespaces.NamespaceWriteParams
 import com.turbopuffer.models.namespaces.NamespaceWriteResponse
+import com.turbopuffer.models.namespaces.ReadOnlyOptimizeResponse
 import java.util.concurrent.CompletableFuture
 import java.util.function.Consumer
 
@@ -219,6 +221,27 @@ interface NamespaceServiceAsync {
     /** @see query */
     fun query(requestOptions: RequestOptions): CompletableFuture<NamespaceQueryResponse> =
         query(NamespaceQueryParams.none(), requestOptions)
+
+    /** Optimize a namespace for a read-only workload. */
+    fun readOnlyOptimize(): CompletableFuture<ReadOnlyOptimizeResponse> =
+        readOnlyOptimize(NamespaceReadOnlyOptimizeParams.none())
+
+    /** @see readOnlyOptimize */
+    fun readOnlyOptimize(
+        params: NamespaceReadOnlyOptimizeParams = NamespaceReadOnlyOptimizeParams.none(),
+        requestOptions: RequestOptions = RequestOptions.none(),
+    ): CompletableFuture<ReadOnlyOptimizeResponse>
+
+    /** @see readOnlyOptimize */
+    fun readOnlyOptimize(
+        params: NamespaceReadOnlyOptimizeParams = NamespaceReadOnlyOptimizeParams.none()
+    ): CompletableFuture<ReadOnlyOptimizeResponse> = readOnlyOptimize(params, RequestOptions.none())
+
+    /** @see readOnlyOptimize */
+    fun readOnlyOptimize(
+        requestOptions: RequestOptions
+    ): CompletableFuture<ReadOnlyOptimizeResponse> =
+        readOnlyOptimize(NamespaceReadOnlyOptimizeParams.none(), requestOptions)
 
     /** Evaluate recall. */
     fun recall(): CompletableFuture<NamespaceRecallResponse> = recall(NamespaceRecallParams.none())
@@ -591,6 +614,31 @@ interface NamespaceServiceAsync {
             requestOptions: RequestOptions
         ): CompletableFuture<HttpResponseFor<NamespaceQueryResponse>> =
             query(NamespaceQueryParams.none(), requestOptions)
+
+        /**
+         * Returns a raw HTTP response for `post /v2/namespaces/{namespace}/read_only_optimize`, but
+         * is otherwise the same as [NamespaceServiceAsync.readOnlyOptimize].
+         */
+        fun readOnlyOptimize(): CompletableFuture<HttpResponseFor<ReadOnlyOptimizeResponse>> =
+            readOnlyOptimize(NamespaceReadOnlyOptimizeParams.none())
+
+        /** @see readOnlyOptimize */
+        fun readOnlyOptimize(
+            params: NamespaceReadOnlyOptimizeParams = NamespaceReadOnlyOptimizeParams.none(),
+            requestOptions: RequestOptions = RequestOptions.none(),
+        ): CompletableFuture<HttpResponseFor<ReadOnlyOptimizeResponse>>
+
+        /** @see readOnlyOptimize */
+        fun readOnlyOptimize(
+            params: NamespaceReadOnlyOptimizeParams = NamespaceReadOnlyOptimizeParams.none()
+        ): CompletableFuture<HttpResponseFor<ReadOnlyOptimizeResponse>> =
+            readOnlyOptimize(params, RequestOptions.none())
+
+        /** @see readOnlyOptimize */
+        fun readOnlyOptimize(
+            requestOptions: RequestOptions
+        ): CompletableFuture<HttpResponseFor<ReadOnlyOptimizeResponse>> =
+            readOnlyOptimize(NamespaceReadOnlyOptimizeParams.none(), requestOptions)
 
         /**
          * Returns a raw HTTP response for `post /v1/namespaces/{namespace}/_debug/recall`, but is
