@@ -17,6 +17,7 @@ import com.turbopuffer.models.namespaces.NamespaceMetadataPatch
 import com.turbopuffer.models.namespaces.NamespaceMultiQueryParams
 import com.turbopuffer.models.namespaces.NamespacePollCopyFromParams
 import com.turbopuffer.models.namespaces.NamespaceQueryParams
+import com.turbopuffer.models.namespaces.NamespaceReadOnlyOptimizeParams
 import com.turbopuffer.models.namespaces.NamespaceRecallParams
 import com.turbopuffer.models.namespaces.NamespaceSchemaParams
 import com.turbopuffer.models.namespaces.NamespaceStartCopyFromParams
@@ -258,6 +259,20 @@ internal class NamespaceServiceTest {
             )
 
         response.validate()
+    }
+
+    @Disabled("Mock server tests are disabled")
+    @Test
+    fun readOnlyOptimize() {
+        val client = TurbopufferOkHttpClient.builder().apiKey("tpuf_A1...").build()
+        val namespaceService = client.namespaces()
+
+        val readOnlyOptimizeResponse =
+            namespaceService.readOnlyOptimize(
+                NamespaceReadOnlyOptimizeParams.builder().namespace("namespace").build()
+            )
+
+        readOnlyOptimizeResponse.validate()
     }
 
     @Disabled("Mock server tests are disabled")
