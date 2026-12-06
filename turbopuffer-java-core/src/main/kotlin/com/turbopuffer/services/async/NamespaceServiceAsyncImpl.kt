@@ -34,6 +34,7 @@ import com.turbopuffer.models.namespaces.NamespaceMultiQueryResponse
 import com.turbopuffer.models.namespaces.NamespacePollCopyFromParams
 import com.turbopuffer.models.namespaces.NamespaceQueryParams
 import com.turbopuffer.models.namespaces.NamespaceQueryResponse
+import com.turbopuffer.models.namespaces.NamespaceReadOnlyOptimizeParams
 import com.turbopuffer.models.namespaces.NamespaceRecallParams
 import com.turbopuffer.models.namespaces.NamespaceRecallResponse
 import com.turbopuffer.models.namespaces.NamespaceSchemaParams
@@ -45,6 +46,7 @@ import com.turbopuffer.models.namespaces.NamespaceUpdateSchemaParams
 import com.turbopuffer.models.namespaces.NamespaceUpdateSchemaResponse
 import com.turbopuffer.models.namespaces.NamespaceWriteParams
 import com.turbopuffer.models.namespaces.NamespaceWriteResponse
+import com.turbopuffer.models.namespaces.ReadOnlyOptimizeResponse
 import java.util.concurrent.CompletableFuture
 import java.util.function.Consumer
 import kotlin.jvm.optionals.getOrNull
@@ -125,6 +127,13 @@ class NamespaceServiceAsyncImpl internal constructor(private val clientOptions: 
     ): CompletableFuture<NamespaceQueryResponse> =
         // post /v2/namespaces/{namespace}/query
         withRawResponse().query(params, requestOptions).thenApply { it.parse() }
+
+    override fun readOnlyOptimize(
+        params: NamespaceReadOnlyOptimizeParams,
+        requestOptions: RequestOptions,
+    ): CompletableFuture<ReadOnlyOptimizeResponse> =
+        // post /v2/namespaces/{namespace}/read_only_optimize
+        withRawResponse().readOnlyOptimize(params, requestOptions).thenApply { it.parse() }
 
     override fun recall(
         params: NamespaceRecallParams,
@@ -562,6 +571,47 @@ class NamespaceServiceAsyncImpl internal constructor(private val clientOptions: 
                     errorHandler.handle(response).parseable {
                         response
                             .use { queryHandler.handle(it) }
+                            .also {
+                                if (requestOptions.responseValidation!!) {
+                                    it.validate()
+                                }
+                            }
+                    }
+                }
+        }
+
+        private val readOnlyOptimizeHandler: Handler<ReadOnlyOptimizeResponse> =
+            jsonHandler<ReadOnlyOptimizeResponse>(clientOptions.jsonMapper)
+
+        override fun readOnlyOptimize(
+            params: NamespaceReadOnlyOptimizeParams,
+            requestOptions: RequestOptions,
+        ): CompletableFuture<HttpResponseFor<ReadOnlyOptimizeResponse>> {
+            val request =
+                HttpRequest.builder()
+                    .method(HttpMethod.POST)
+                    .baseUrl(clientOptions.baseUrl())
+                    .addPathSegments(
+                        "v2",
+                        "namespaces",
+                        checkRequired(
+                            "namespace",
+                            params._pathParam(0).ifBlank {
+                                clientOptions.defaultNamespace().getOrNull()
+                            },
+                        ),
+                        "read_only_optimize",
+                    )
+                    .apply { params._body().ifPresent { body(json(clientOptions.jsonMapper, it)) } }
+                    .build()
+                    .prepareAsync(clientOptions, params)
+            val requestOptions = requestOptions.applyDefaults(RequestOptions.from(clientOptions))
+            return request
+                .thenComposeAsync { clientOptions.httpClient.executeAsync(it, requestOptions) }
+                .thenApply { response ->
+                    errorHandler.handle(response).parseable {
+                        response
+                            .use { readOnlyOptimizeHandler.handle(it) }
                             .also {
                                 if (requestOptions.responseValidation!!) {
                                     it.validate()
