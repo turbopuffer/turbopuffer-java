@@ -22,6 +22,7 @@ import kotlin.jvm.optionals.getOrNull
 class RrfParams
 @JsonCreator(mode = JsonCreator.Mode.DISABLED)
 private constructor(
+    private val mergeBy: JsonField<List<String>>,
     private val rankConstant: JsonField<Long>,
     private val weights: JsonField<List<Float>>,
     private val additionalProperties: MutableMap<String, JsonValue>,
@@ -29,11 +30,25 @@ private constructor(
 
     @JsonCreator
     private constructor(
+        @JsonProperty("merge_by")
+        @ExcludeMissing
+        mergeBy: JsonField<List<String>> = JsonMissing.of(),
         @JsonProperty("rank_constant")
         @ExcludeMissing
         rankConstant: JsonField<Long> = JsonMissing.of(),
         @JsonProperty("weights") @ExcludeMissing weights: JsonField<List<Float>> = JsonMissing.of(),
-    ) : this(rankConstant, weights, mutableMapOf())
+    ) : this(mergeBy, rankConstant, weights, mutableMapOf())
+
+    /**
+     * Attributes to fuse rows by instead of document `id`. Every subquery must include these
+     * attributes in `include_attributes`. Each subquery contributes at most once per merge key,
+     * keeping the row with the highest single-subquery RRF contribution. Rows with a `null` value
+     * for any `merge_by` attribute fall back to merging by their own `id`.
+     *
+     * @throws TurbopufferInvalidDataException if the JSON field has an unexpected type (e.g. if the
+     *   server responded with an unexpected value).
+     */
+    fun mergeBy(): Optional<List<String>> = mergeBy.getOptional("merge_by")
 
     /**
      * RRF rank constant (`k`). Must be greater than zero. Defaults to `60`.
@@ -51,6 +66,13 @@ private constructor(
      *   server responded with an unexpected value).
      */
     fun weights(): Optional<List<Float>> = weights.getOptional("weights")
+
+    /**
+     * Returns the raw JSON value of [mergeBy].
+     *
+     * Unlike [mergeBy], this method doesn't throw if the JSON field has an unexpected type.
+     */
+    @JsonProperty("merge_by") @ExcludeMissing fun _mergeBy(): JsonField<List<String>> = mergeBy
 
     /**
      * Returns the raw JSON value of [rankConstant].
@@ -89,15 +111,48 @@ private constructor(
     /** A builder for [RrfParams]. */
     class Builder internal constructor() {
 
+        private var mergeBy: JsonField<MutableList<String>>? = null
         private var rankConstant: JsonField<Long> = JsonMissing.of()
         private var weights: JsonField<MutableList<Float>>? = null
         private var additionalProperties: MutableMap<String, JsonValue> = mutableMapOf()
 
         @JvmSynthetic
         internal fun from(rrfParams: RrfParams) = apply {
+            mergeBy = rrfParams.mergeBy.map { it.toMutableList() }
             rankConstant = rrfParams.rankConstant
             weights = rrfParams.weights.map { it.toMutableList() }
             additionalProperties = rrfParams.additionalProperties.toMutableMap()
+        }
+
+        /**
+         * Attributes to fuse rows by instead of document `id`. Every subquery must include these
+         * attributes in `include_attributes`. Each subquery contributes at most once per merge key,
+         * keeping the row with the highest single-subquery RRF contribution. Rows with a `null`
+         * value for any `merge_by` attribute fall back to merging by their own `id`.
+         */
+        fun mergeBy(mergeBy: List<String>) = mergeBy(JsonField.of(mergeBy))
+
+        /**
+         * Sets [Builder.mergeBy] to an arbitrary JSON value.
+         *
+         * You should usually call [Builder.mergeBy] with a well-typed `List<String>` value instead.
+         * This method is primarily for setting the field to an undocumented or not yet supported
+         * value.
+         */
+        fun mergeBy(mergeBy: JsonField<List<String>>) = apply {
+            this.mergeBy = mergeBy.map { it.toMutableList() }
+        }
+
+        /**
+         * Adds a single [String] to [Builder.mergeBy].
+         *
+         * @throws IllegalStateException if the field was previously set to a non-list.
+         */
+        fun addMergeBy(mergeBy: String) = apply {
+            this.mergeBy =
+                (this.mergeBy ?: JsonField.of(mutableListOf())).also {
+                    checkKnown("mergeBy", it).add(mergeBy)
+                }
         }
 
         /** RRF rank constant (`k`). Must be greater than zero. Defaults to `60`. */
@@ -168,6 +223,7 @@ private constructor(
          */
         fun build(): RrfParams =
             RrfParams(
+                (mergeBy ?: JsonMissing.of()).map { it.toImmutable() },
                 rankConstant,
                 (weights ?: JsonMissing.of()).map { it.toImmutable() },
                 additionalProperties.toMutableMap(),
@@ -189,6 +245,7 @@ private constructor(
             return@apply
         }
 
+        mergeBy()
         rankConstant()
         weights()
         validated = true
@@ -209,7 +266,8 @@ private constructor(
      */
     @JvmSynthetic
     internal fun validity(): Int =
-        (if (rankConstant.asKnown().isPresent) 1 else 0) +
+        (mergeBy.asKnown().getOrNull()?.size ?: 0) +
+            (if (rankConstant.asKnown().isPresent) 1 else 0) +
             (weights.asKnown().getOrNull()?.size ?: 0)
 
     override fun equals(other: Any?): Boolean {
@@ -218,15 +276,18 @@ private constructor(
         }
 
         return other is RrfParams &&
+            mergeBy == other.mergeBy &&
             rankConstant == other.rankConstant &&
             weights == other.weights &&
             additionalProperties == other.additionalProperties
     }
 
-    private val hashCode: Int by lazy { Objects.hash(rankConstant, weights, additionalProperties) }
+    private val hashCode: Int by lazy {
+        Objects.hash(mergeBy, rankConstant, weights, additionalProperties)
+    }
 
     override fun hashCode(): Int = hashCode
 
     override fun toString() =
-        "RrfParams{rankConstant=$rankConstant, weights=$weights, additionalProperties=$additionalProperties}"
+        "RrfParams{mergeBy=$mergeBy, rankConstant=$rankConstant, weights=$weights, additionalProperties=$additionalProperties}"
 }
