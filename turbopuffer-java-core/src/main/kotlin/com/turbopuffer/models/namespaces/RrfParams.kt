@@ -22,6 +22,7 @@ import kotlin.jvm.optionals.getOrNull
 class RrfParams
 @JsonCreator(mode = JsonCreator.Mode.DISABLED)
 private constructor(
+    private val dedupeBy: JsonField<List<String>>,
     private val rankConstant: JsonField<Long>,
     private val weights: JsonField<List<Float>>,
     private val additionalProperties: MutableMap<String, JsonValue>,
@@ -29,11 +30,25 @@ private constructor(
 
     @JsonCreator
     private constructor(
+        @JsonProperty("dedupe_by")
+        @ExcludeMissing
+        dedupeBy: JsonField<List<String>> = JsonMissing.of(),
         @JsonProperty("rank_constant")
         @ExcludeMissing
         rankConstant: JsonField<Long> = JsonMissing.of(),
         @JsonProperty("weights") @ExcludeMissing weights: JsonField<List<Float>> = JsonMissing.of(),
-    ) : this(rankConstant, weights, mutableMapOf())
+    ) : this(dedupeBy, rankConstant, weights, mutableMapOf())
+
+    /**
+     * Attributes to deduplicate and fuse rows by instead of document `id`. Every subquery must
+     * include these attributes in `include_attributes`. Each subquery contributes at most once per
+     * key, keeping the row with the highest single-subquery RRF contribution. Rows with a `null`
+     * value for any `dedupe_by` attribute fall back to deduplicating by their own `id`.
+     *
+     * @throws TurbopufferInvalidDataException if the JSON field has an unexpected type (e.g. if the
+     *   server responded with an unexpected value).
+     */
+    fun dedupeBy(): Optional<List<String>> = dedupeBy.getOptional("dedupe_by")
 
     /**
      * RRF rank constant (`k`). Must be greater than zero. Defaults to `60`.
@@ -51,6 +66,13 @@ private constructor(
      *   server responded with an unexpected value).
      */
     fun weights(): Optional<List<Float>> = weights.getOptional("weights")
+
+    /**
+     * Returns the raw JSON value of [dedupeBy].
+     *
+     * Unlike [dedupeBy], this method doesn't throw if the JSON field has an unexpected type.
+     */
+    @JsonProperty("dedupe_by") @ExcludeMissing fun _dedupeBy(): JsonField<List<String>> = dedupeBy
 
     /**
      * Returns the raw JSON value of [rankConstant].
@@ -89,15 +111,48 @@ private constructor(
     /** A builder for [RrfParams]. */
     class Builder internal constructor() {
 
+        private var dedupeBy: JsonField<MutableList<String>>? = null
         private var rankConstant: JsonField<Long> = JsonMissing.of()
         private var weights: JsonField<MutableList<Float>>? = null
         private var additionalProperties: MutableMap<String, JsonValue> = mutableMapOf()
 
         @JvmSynthetic
         internal fun from(rrfParams: RrfParams) = apply {
+            dedupeBy = rrfParams.dedupeBy.map { it.toMutableList() }
             rankConstant = rrfParams.rankConstant
             weights = rrfParams.weights.map { it.toMutableList() }
             additionalProperties = rrfParams.additionalProperties.toMutableMap()
+        }
+
+        /**
+         * Attributes to deduplicate and fuse rows by instead of document `id`. Every subquery must
+         * include these attributes in `include_attributes`. Each subquery contributes at most once
+         * per key, keeping the row with the highest single-subquery RRF contribution. Rows with a
+         * `null` value for any `dedupe_by` attribute fall back to deduplicating by their own `id`.
+         */
+        fun dedupeBy(dedupeBy: List<String>) = dedupeBy(JsonField.of(dedupeBy))
+
+        /**
+         * Sets [Builder.dedupeBy] to an arbitrary JSON value.
+         *
+         * You should usually call [Builder.dedupeBy] with a well-typed `List<String>` value
+         * instead. This method is primarily for setting the field to an undocumented or not yet
+         * supported value.
+         */
+        fun dedupeBy(dedupeBy: JsonField<List<String>>) = apply {
+            this.dedupeBy = dedupeBy.map { it.toMutableList() }
+        }
+
+        /**
+         * Adds a single [String] to [Builder.dedupeBy].
+         *
+         * @throws IllegalStateException if the field was previously set to a non-list.
+         */
+        fun addDedupeBy(dedupeBy: String) = apply {
+            this.dedupeBy =
+                (this.dedupeBy ?: JsonField.of(mutableListOf())).also {
+                    checkKnown("dedupeBy", it).add(dedupeBy)
+                }
         }
 
         /** RRF rank constant (`k`). Must be greater than zero. Defaults to `60`. */
@@ -168,6 +223,7 @@ private constructor(
          */
         fun build(): RrfParams =
             RrfParams(
+                (dedupeBy ?: JsonMissing.of()).map { it.toImmutable() },
                 rankConstant,
                 (weights ?: JsonMissing.of()).map { it.toImmutable() },
                 additionalProperties.toMutableMap(),
@@ -189,6 +245,7 @@ private constructor(
             return@apply
         }
 
+        dedupeBy()
         rankConstant()
         weights()
         validated = true
@@ -209,7 +266,8 @@ private constructor(
      */
     @JvmSynthetic
     internal fun validity(): Int =
-        (if (rankConstant.asKnown().isPresent) 1 else 0) +
+        (dedupeBy.asKnown().getOrNull()?.size ?: 0) +
+            (if (rankConstant.asKnown().isPresent) 1 else 0) +
             (weights.asKnown().getOrNull()?.size ?: 0)
 
     override fun equals(other: Any?): Boolean {
@@ -218,15 +276,18 @@ private constructor(
         }
 
         return other is RrfParams &&
+            dedupeBy == other.dedupeBy &&
             rankConstant == other.rankConstant &&
             weights == other.weights &&
             additionalProperties == other.additionalProperties
     }
 
-    private val hashCode: Int by lazy { Objects.hash(rankConstant, weights, additionalProperties) }
+    private val hashCode: Int by lazy {
+        Objects.hash(dedupeBy, rankConstant, weights, additionalProperties)
+    }
 
     override fun hashCode(): Int = hashCode
 
     override fun toString() =
-        "RrfParams{rankConstant=$rankConstant, weights=$weights, additionalProperties=$additionalProperties}"
+        "RrfParams{dedupeBy=$dedupeBy, rankConstant=$rankConstant, weights=$weights, additionalProperties=$additionalProperties}"
 }
