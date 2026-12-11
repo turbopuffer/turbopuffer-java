@@ -13,9 +13,9 @@ internal class RrfParamsTest {
     @Test
     fun create() {
         val rrfParams =
-            RrfParams.builder().addMergeBy("string").rankConstant(1L).addWeight(1.0f).build()
+            RrfParams.builder().addDedupeBy("string").rankConstant(1L).addWeight(1.0f).build()
 
-        assertThat(rrfParams.mergeBy().getOrNull()).containsExactly("string")
+        assertThat(rrfParams.dedupeBy().getOrNull()).containsExactly("string")
         assertThat(rrfParams.rankConstant()).contains(1L)
         assertThat(rrfParams.weights().getOrNull()).containsExactly(1.0f)
     }
@@ -24,7 +24,7 @@ internal class RrfParamsTest {
     fun roundtrip() {
         val jsonMapper = jsonMapper()
         val rrfParams =
-            RrfParams.builder().addMergeBy("string").rankConstant(1L).addWeight(1.0f).build()
+            RrfParams.builder().addDedupeBy("string").rankConstant(1L).addWeight(1.0f).build()
 
         val roundtrippedRrfParams =
             jsonMapper.readValue(
