@@ -41,9 +41,10 @@ private constructor(
 
     /**
      * Attributes to deduplicate and fuse rows by instead of document `id`. Every subquery must
-     * include these attributes in `include_attributes`. Each subquery contributes at most once per
-     * key, keeping the row with the highest single-subquery RRF contribution. Rows with a `null`
-     * value for any `dedupe_by` attribute fall back to deduplicating by their own `id`.
+     * include these attributes (via `include_attributes` or `exclude_attributes`). Each subquery
+     * contributes at most once per key, keeping the row with the highest single-subquery RRF
+     * contribution. Rows with a `null` value for any `dedupe_by` attribute fall back to
+     * deduplicating by their own `id`.
      *
      * @throws TurbopufferInvalidDataException if the JSON field has an unexpected type (e.g. if the
      *   server responded with an unexpected value).
@@ -126,9 +127,10 @@ private constructor(
 
         /**
          * Attributes to deduplicate and fuse rows by instead of document `id`. Every subquery must
-         * include these attributes in `include_attributes`. Each subquery contributes at most once
-         * per key, keeping the row with the highest single-subquery RRF contribution. Rows with a
-         * `null` value for any `dedupe_by` attribute fall back to deduplicating by their own `id`.
+         * include these attributes (via `include_attributes` or `exclude_attributes`). Each
+         * subquery contributes at most once per key, keeping the row with the highest
+         * single-subquery RRF contribution. Rows with a `null` value for any `dedupe_by` attribute
+         * fall back to deduplicating by their own `id`.
          */
         fun dedupeBy(dedupeBy: List<String>) = dedupeBy(JsonField.of(dedupeBy))
 
