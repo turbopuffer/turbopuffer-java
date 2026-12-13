@@ -21,6 +21,7 @@ internal class CopyFromNamespaceOperationTest {
             CopyFromNamespaceOperation.Running.builder()
                 .startTime(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
                 .progress("progress")
+                .progressPercent(0L)
                 .build()
 
         val copyFromNamespaceOperation = CopyFromNamespaceOperation.ofRunning(running)
@@ -37,6 +38,7 @@ internal class CopyFromNamespaceOperationTest {
                 CopyFromNamespaceOperation.Running.builder()
                     .startTime(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
                     .progress("progress")
+                    .progressPercent(0L)
                     .build()
             )
 
