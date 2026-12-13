@@ -21,6 +21,7 @@ import com.turbopuffer.core.JsonMissing
 import com.turbopuffer.core.JsonValue
 import com.turbopuffer.core.checkRequired
 import com.turbopuffer.core.getOrThrow
+import com.turbopuffer.core.toImmutable
 import com.turbopuffer.errors.TurbopufferInvalidDataException
 import java.time.OffsetDateTime
 import java.util.Collections
@@ -251,6 +252,8 @@ private constructor(
         private val startTime: JsonField<OffsetDateTime>,
         private val status: JsonValue,
         private val progress: JsonField<String>,
+        private val progressPercent: JsonField<Long>,
+        private val progressStages: JsonField<ProgressStages>,
         private val additionalProperties: MutableMap<String, JsonValue>,
     ) {
 
@@ -260,8 +263,16 @@ private constructor(
             @ExcludeMissing
             startTime: JsonField<OffsetDateTime> = JsonMissing.of(),
             @JsonProperty("status") @ExcludeMissing status: JsonValue = JsonMissing.of(),
-            @JsonProperty("progress") @ExcludeMissing progress: JsonField<String> = JsonMissing.of(),
-        ) : this(startTime, status, progress, mutableMapOf())
+            @JsonProperty("progress")
+            @ExcludeMissing
+            progress: JsonField<String> = JsonMissing.of(),
+            @JsonProperty("progress_percent")
+            @ExcludeMissing
+            progressPercent: JsonField<Long> = JsonMissing.of(),
+            @JsonProperty("progress_stages")
+            @ExcludeMissing
+            progressStages: JsonField<ProgressStages> = JsonMissing.of(),
+        ) : this(startTime, status, progress, progressPercent, progressStages, mutableMapOf())
 
         /**
          * The time at which the operation started.
@@ -292,6 +303,25 @@ private constructor(
         fun progress(): Optional<String> = progress.getOptional("progress")
 
         /**
+         * Percentage of work completed. May be absent.
+         *
+         * @throws TurbopufferInvalidDataException if the JSON field has an unexpected type (e.g. if
+         *   the server responded with an unexpected value).
+         */
+        fun progressPercent(): Optional<Long> = progressPercent.getOptional("progress_percent")
+
+        /**
+         * Maps each stage name to its percentage of work completed. The server emits stages in
+         * execution order. Some JSON clients may not preserve this order. May be present without
+         * progress_percent.
+         *
+         * @throws TurbopufferInvalidDataException if the JSON field has an unexpected type (e.g. if
+         *   the server responded with an unexpected value).
+         */
+        fun progressStages(): Optional<ProgressStages> =
+            progressStages.getOptional("progress_stages")
+
+        /**
          * Returns the raw JSON value of [startTime].
          *
          * Unlike [startTime], this method doesn't throw if the JSON field has an unexpected type.
@@ -306,6 +336,26 @@ private constructor(
          * Unlike [progress], this method doesn't throw if the JSON field has an unexpected type.
          */
         @JsonProperty("progress") @ExcludeMissing fun _progress(): JsonField<String> = progress
+
+        /**
+         * Returns the raw JSON value of [progressPercent].
+         *
+         * Unlike [progressPercent], this method doesn't throw if the JSON field has an unexpected
+         * type.
+         */
+        @JsonProperty("progress_percent")
+        @ExcludeMissing
+        fun _progressPercent(): JsonField<Long> = progressPercent
+
+        /**
+         * Returns the raw JSON value of [progressStages].
+         *
+         * Unlike [progressStages], this method doesn't throw if the JSON field has an unexpected
+         * type.
+         */
+        @JsonProperty("progress_stages")
+        @ExcludeMissing
+        fun _progressStages(): JsonField<ProgressStages> = progressStages
 
         @JsonAnySetter
         private fun putAdditionalProperty(key: String, value: JsonValue) {
@@ -338,6 +388,8 @@ private constructor(
             private var startTime: JsonField<OffsetDateTime>? = null
             private var status: JsonValue = JsonValue.from("running")
             private var progress: JsonField<String> = JsonMissing.of()
+            private var progressPercent: JsonField<Long> = JsonMissing.of()
+            private var progressStages: JsonField<ProgressStages> = JsonMissing.of()
             private var additionalProperties: MutableMap<String, JsonValue> = mutableMapOf()
 
             @JvmSynthetic
@@ -345,6 +397,8 @@ private constructor(
                 startTime = running.startTime
                 status = running.status
                 progress = running.progress
+                progressPercent = running.progressPercent
+                progressStages = running.progressStages
                 additionalProperties = running.additionalProperties.toMutableMap()
             }
 
@@ -391,6 +445,40 @@ private constructor(
              */
             fun progress(progress: JsonField<String>) = apply { this.progress = progress }
 
+            /** Percentage of work completed. May be absent. */
+            fun progressPercent(progressPercent: Long) =
+                progressPercent(JsonField.of(progressPercent))
+
+            /**
+             * Sets [Builder.progressPercent] to an arbitrary JSON value.
+             *
+             * You should usually call [Builder.progressPercent] with a well-typed [Long] value
+             * instead. This method is primarily for setting the field to an undocumented or not yet
+             * supported value.
+             */
+            fun progressPercent(progressPercent: JsonField<Long>) = apply {
+                this.progressPercent = progressPercent
+            }
+
+            /**
+             * Maps each stage name to its percentage of work completed. The server emits stages in
+             * execution order. Some JSON clients may not preserve this order. May be present
+             * without progress_percent.
+             */
+            fun progressStages(progressStages: ProgressStages) =
+                progressStages(JsonField.of(progressStages))
+
+            /**
+             * Sets [Builder.progressStages] to an arbitrary JSON value.
+             *
+             * You should usually call [Builder.progressStages] with a well-typed [ProgressStages]
+             * value instead. This method is primarily for setting the field to an undocumented or
+             * not yet supported value.
+             */
+            fun progressStages(progressStages: JsonField<ProgressStages>) = apply {
+                this.progressStages = progressStages
+            }
+
             fun additionalProperties(additionalProperties: Map<String, JsonValue>) = apply {
                 this.additionalProperties.clear()
                 putAllAdditionalProperties(additionalProperties)
@@ -427,6 +515,8 @@ private constructor(
                     checkRequired("startTime", startTime),
                     status,
                     progress,
+                    progressPercent,
+                    progressStages,
                     additionalProperties.toMutableMap(),
                 )
         }
@@ -454,6 +544,8 @@ private constructor(
                 }
             }
             progress()
+            progressPercent()
+            progressStages().ifPresent { it.validate() }
             validated = true
         }
 
@@ -475,7 +567,126 @@ private constructor(
         internal fun validity(): Int =
             (if (startTime.asKnown().isPresent) 1 else 0) +
                 status.let { if (it == JsonValue.from("running")) 1 else 0 } +
-                (if (progress.asKnown().isPresent) 1 else 0)
+                (if (progress.asKnown().isPresent) 1 else 0) +
+                (if (progressPercent.asKnown().isPresent) 1 else 0) +
+                (progressStages.asKnown().getOrNull()?.validity() ?: 0)
+
+        /**
+         * Maps each stage name to its percentage of work completed. The server emits stages in
+         * execution order. Some JSON clients may not preserve this order. May be present without
+         * progress_percent.
+         */
+        class ProgressStages
+        @JsonCreator
+        private constructor(
+            @com.fasterxml.jackson.annotation.JsonValue
+            private val additionalProperties: Map<String, JsonValue>
+        ) {
+
+            @JsonAnyGetter
+            @ExcludeMissing
+            fun _additionalProperties(): Map<String, JsonValue> = additionalProperties
+
+            fun toBuilder() = Builder().from(this)
+
+            companion object {
+
+                /** Returns a mutable builder for constructing an instance of [ProgressStages]. */
+                @JvmStatic fun builder() = Builder()
+            }
+
+            /** A builder for [ProgressStages]. */
+            class Builder internal constructor() {
+
+                private var additionalProperties: MutableMap<String, JsonValue> = mutableMapOf()
+
+                @JvmSynthetic
+                internal fun from(progressStages: ProgressStages) = apply {
+                    additionalProperties = progressStages.additionalProperties.toMutableMap()
+                }
+
+                fun additionalProperties(additionalProperties: Map<String, JsonValue>) = apply {
+                    this.additionalProperties.clear()
+                    putAllAdditionalProperties(additionalProperties)
+                }
+
+                fun putAdditionalProperty(key: String, value: JsonValue) = apply {
+                    additionalProperties.put(key, value)
+                }
+
+                fun putAllAdditionalProperties(additionalProperties: Map<String, JsonValue>) =
+                    apply {
+                        this.additionalProperties.putAll(additionalProperties)
+                    }
+
+                fun removeAdditionalProperty(key: String) = apply {
+                    additionalProperties.remove(key)
+                }
+
+                fun removeAllAdditionalProperties(keys: Set<String>) = apply {
+                    keys.forEach(::removeAdditionalProperty)
+                }
+
+                /**
+                 * Returns an immutable instance of [ProgressStages].
+                 *
+                 * Further updates to this [Builder] will not mutate the returned instance.
+                 */
+                fun build(): ProgressStages = ProgressStages(additionalProperties.toImmutable())
+            }
+
+            private var validated: Boolean = false
+
+            /**
+             * Validates that the types of all values in this object match their expected types
+             * recursively.
+             *
+             * This method is _not_ forwards compatible with new types from the API for existing
+             * fields.
+             *
+             * @throws TurbopufferInvalidDataException if any value type in this object doesn't
+             *   match its expected type.
+             */
+            fun validate(): ProgressStages = apply {
+                if (validated) {
+                    return@apply
+                }
+
+                validated = true
+            }
+
+            fun isValid(): Boolean =
+                try {
+                    validate()
+                    true
+                } catch (e: TurbopufferInvalidDataException) {
+                    false
+                }
+
+            /**
+             * Returns a score indicating how many valid values are contained in this object
+             * recursively.
+             *
+             * Used for best match union deserialization.
+             */
+            @JvmSynthetic
+            internal fun validity(): Int =
+                additionalProperties.count { (_, value) -> !value.isNull() && !value.isMissing() }
+
+            override fun equals(other: Any?): Boolean {
+                if (this === other) {
+                    return true
+                }
+
+                return other is ProgressStages && additionalProperties == other.additionalProperties
+            }
+
+            private val hashCode: Int by lazy { Objects.hash(additionalProperties) }
+
+            override fun hashCode(): Int = hashCode
+
+            override fun toString() = "ProgressStages{additionalProperties=$additionalProperties}"
+        }
 
         override fun equals(other: Any?): Boolean {
             if (this === other) {
@@ -486,17 +697,26 @@ private constructor(
                 startTime == other.startTime &&
                 status == other.status &&
                 progress == other.progress &&
+                progressPercent == other.progressPercent &&
+                progressStages == other.progressStages &&
                 additionalProperties == other.additionalProperties
         }
 
         private val hashCode: Int by lazy {
-            Objects.hash(startTime, status, progress, additionalProperties)
+            Objects.hash(
+                startTime,
+                status,
+                progress,
+                progressPercent,
+                progressStages,
+                additionalProperties,
+            )
         }
 
         override fun hashCode(): Int = hashCode
 
         override fun toString() =
-            "Running{startTime=$startTime, status=$status, progress=$progress, additionalProperties=$additionalProperties}"
+            "Running{startTime=$startTime, status=$status, progress=$progress, progressPercent=$progressPercent, progressStages=$progressStages, additionalProperties=$additionalProperties}"
     }
 
     /** The copy has finished, successfully or not. */
