@@ -146,6 +146,17 @@ internal class NamespaceServiceTest {
 
     @Disabled("Mock server tests are disabled")
     @Test
+    fun listOperations() {
+        val client = TurbopufferOkHttpClient.builder().apiKey("tpuf_A1...").build()
+        val namespaceService = client.namespaces()
+
+        val page = namespaceService.listOperations()
+
+        page.response().validate()
+    }
+
+    @Disabled("Mock server tests are disabled")
+    @Test
     fun metadata() {
         val client = TurbopufferOkHttpClient.builder().apiKey("tpuf_A1...").build()
         val namespaceService = client.namespaces()
