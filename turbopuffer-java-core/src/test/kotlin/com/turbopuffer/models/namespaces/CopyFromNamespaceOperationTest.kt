@@ -21,6 +21,13 @@ internal class CopyFromNamespaceOperationTest {
             CopyFromNamespaceOperation.Running.builder()
                 .startTime(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
                 .progress("progress")
+                .progressPercent(0L)
+                .progressStages(
+                    CopyFromNamespaceOperation.Running.ProgressStages.builder()
+                        .putAdditionalProperty("wal", JsonValue.from(100))
+                        .putAdditionalProperty("index", JsonValue.from(45))
+                        .build()
+                )
                 .build()
 
         val copyFromNamespaceOperation = CopyFromNamespaceOperation.ofRunning(running)
@@ -37,6 +44,13 @@ internal class CopyFromNamespaceOperationTest {
                 CopyFromNamespaceOperation.Running.builder()
                     .startTime(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
                     .progress("progress")
+                    .progressPercent(0L)
+                    .progressStages(
+                        CopyFromNamespaceOperation.Running.ProgressStages.builder()
+                            .putAdditionalProperty("wal", JsonValue.from(100))
+                            .putAdditionalProperty("index", JsonValue.from(45))
+                            .build()
+                    )
                     .build()
             )
 
