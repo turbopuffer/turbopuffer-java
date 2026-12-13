@@ -61,7 +61,7 @@ private constructor(
     fun startTime(): OffsetDateTime = startTime.getRequired("start_time")
 
     /**
-     * The last recorded status. Finished operations can have succeeded or failed.
+     * The last recorded status. Finished operations may have succeeded or failed.
      *
      * @throws TurbopufferInvalidDataException if the JSON field has an unexpected type or is
      *   unexpectedly missing or null (e.g. if the server responded with an unexpected value).
@@ -194,7 +194,7 @@ private constructor(
          */
         fun startTime(startTime: JsonField<OffsetDateTime>) = apply { this.startTime = startTime }
 
-        /** The last recorded status. Finished operations can have succeeded or failed. */
+        /** The last recorded status. Finished operations may have succeeded or failed. */
         fun status(status: Status) = status(JsonField.of(status))
 
         /**
@@ -319,7 +319,7 @@ private constructor(
             (if (type.asKnown().isPresent) 1 else 0) +
             (if (finishTime.asKnown().isPresent) 1 else 0)
 
-    /** The last recorded status. Finished operations can have succeeded or failed. */
+    /** The last recorded status. Finished operations may have succeeded or failed. */
     class Status @JsonCreator private constructor(private val value: JsonField<String>) : Enum {
 
         /**
