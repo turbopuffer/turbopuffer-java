@@ -17,6 +17,8 @@ import com.turbopuffer.models.namespaces.NamespaceExplainQueryParams
 import com.turbopuffer.models.namespaces.NamespaceExplainQueryResponse
 import com.turbopuffer.models.namespaces.NamespaceHintCacheWarmParams
 import com.turbopuffer.models.namespaces.NamespaceHintCacheWarmResponse
+import com.turbopuffer.models.namespaces.NamespaceListOperationsPage
+import com.turbopuffer.models.namespaces.NamespaceListOperationsParams
 import com.turbopuffer.models.namespaces.NamespaceMetadata
 import com.turbopuffer.models.namespaces.NamespaceMetadataParams
 import com.turbopuffer.models.namespaces.NamespaceMetadataPatch
@@ -130,6 +132,29 @@ interface NamespaceService {
     /** @see hintCacheWarm */
     fun hintCacheWarm(requestOptions: RequestOptions): NamespaceHintCacheWarmResponse =
         hintCacheWarm(NamespaceHintCacheWarmParams.none(), requestOptions)
+
+    /**
+     * List running and recently finished asynchronous operations in a namespace, oldest start time
+     * first. Requires an API key with admin permissions. Poll an individual operation by token for
+     * progress and results.
+     */
+    fun listOperations(): NamespaceListOperationsPage =
+        listOperations(NamespaceListOperationsParams.none())
+
+    /** @see listOperations */
+    fun listOperations(
+        params: NamespaceListOperationsParams = NamespaceListOperationsParams.none(),
+        requestOptions: RequestOptions = RequestOptions.none(),
+    ): NamespaceListOperationsPage
+
+    /** @see listOperations */
+    fun listOperations(
+        params: NamespaceListOperationsParams = NamespaceListOperationsParams.none()
+    ): NamespaceListOperationsPage = listOperations(params, RequestOptions.none())
+
+    /** @see listOperations */
+    fun listOperations(requestOptions: RequestOptions): NamespaceListOperationsPage =
+        listOperations(NamespaceListOperationsParams.none(), requestOptions)
 
     /** Get metadata about a namespace. */
     fun metadata(): NamespaceMetadata = metadata(NamespaceMetadataParams.none())
@@ -468,6 +493,35 @@ interface NamespaceService {
             requestOptions: RequestOptions
         ): HttpResponseFor<NamespaceHintCacheWarmResponse> =
             hintCacheWarm(NamespaceHintCacheWarmParams.none(), requestOptions)
+
+        /**
+         * Returns a raw HTTP response for `get /v1/namespaces/{namespace}/operations`, but is
+         * otherwise the same as [NamespaceService.listOperations].
+         */
+        @MustBeClosed
+        fun listOperations(): HttpResponseFor<NamespaceListOperationsPage> =
+            listOperations(NamespaceListOperationsParams.none())
+
+        /** @see listOperations */
+        @MustBeClosed
+        fun listOperations(
+            params: NamespaceListOperationsParams = NamespaceListOperationsParams.none(),
+            requestOptions: RequestOptions = RequestOptions.none(),
+        ): HttpResponseFor<NamespaceListOperationsPage>
+
+        /** @see listOperations */
+        @MustBeClosed
+        fun listOperations(
+            params: NamespaceListOperationsParams = NamespaceListOperationsParams.none()
+        ): HttpResponseFor<NamespaceListOperationsPage> =
+            listOperations(params, RequestOptions.none())
+
+        /** @see listOperations */
+        @MustBeClosed
+        fun listOperations(
+            requestOptions: RequestOptions
+        ): HttpResponseFor<NamespaceListOperationsPage> =
+            listOperations(NamespaceListOperationsParams.none(), requestOptions)
 
         /**
          * Returns a raw HTTP response for `get /v2/namespaces/{namespace}/metadata`, but is

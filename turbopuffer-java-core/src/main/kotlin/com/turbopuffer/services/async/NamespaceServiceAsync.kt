@@ -16,6 +16,8 @@ import com.turbopuffer.models.namespaces.NamespaceExplainQueryParams
 import com.turbopuffer.models.namespaces.NamespaceExplainQueryResponse
 import com.turbopuffer.models.namespaces.NamespaceHintCacheWarmParams
 import com.turbopuffer.models.namespaces.NamespaceHintCacheWarmResponse
+import com.turbopuffer.models.namespaces.NamespaceListOperationsPageAsync
+import com.turbopuffer.models.namespaces.NamespaceListOperationsParams
 import com.turbopuffer.models.namespaces.NamespaceMetadata
 import com.turbopuffer.models.namespaces.NamespaceMetadataParams
 import com.turbopuffer.models.namespaces.NamespaceMetadataPatch
@@ -138,6 +140,32 @@ interface NamespaceServiceAsync {
         requestOptions: RequestOptions
     ): CompletableFuture<NamespaceHintCacheWarmResponse> =
         hintCacheWarm(NamespaceHintCacheWarmParams.none(), requestOptions)
+
+    /**
+     * List running and recently finished asynchronous operations in a namespace, oldest start time
+     * first. Requires an API key with admin permissions. Poll an individual operation by token for
+     * progress and results.
+     */
+    fun listOperations(): CompletableFuture<NamespaceListOperationsPageAsync> =
+        listOperations(NamespaceListOperationsParams.none())
+
+    /** @see listOperations */
+    fun listOperations(
+        params: NamespaceListOperationsParams = NamespaceListOperationsParams.none(),
+        requestOptions: RequestOptions = RequestOptions.none(),
+    ): CompletableFuture<NamespaceListOperationsPageAsync>
+
+    /** @see listOperations */
+    fun listOperations(
+        params: NamespaceListOperationsParams = NamespaceListOperationsParams.none()
+    ): CompletableFuture<NamespaceListOperationsPageAsync> =
+        listOperations(params, RequestOptions.none())
+
+    /** @see listOperations */
+    fun listOperations(
+        requestOptions: RequestOptions
+    ): CompletableFuture<NamespaceListOperationsPageAsync> =
+        listOperations(NamespaceListOperationsParams.none(), requestOptions)
 
     /** Get metadata about a namespace. */
     fun metadata(): CompletableFuture<NamespaceMetadata> = metadata(NamespaceMetadataParams.none())
@@ -487,6 +515,31 @@ interface NamespaceServiceAsync {
             requestOptions: RequestOptions
         ): CompletableFuture<HttpResponseFor<NamespaceHintCacheWarmResponse>> =
             hintCacheWarm(NamespaceHintCacheWarmParams.none(), requestOptions)
+
+        /**
+         * Returns a raw HTTP response for `get /v1/namespaces/{namespace}/operations`, but is
+         * otherwise the same as [NamespaceServiceAsync.listOperations].
+         */
+        fun listOperations(): CompletableFuture<HttpResponseFor<NamespaceListOperationsPageAsync>> =
+            listOperations(NamespaceListOperationsParams.none())
+
+        /** @see listOperations */
+        fun listOperations(
+            params: NamespaceListOperationsParams = NamespaceListOperationsParams.none(),
+            requestOptions: RequestOptions = RequestOptions.none(),
+        ): CompletableFuture<HttpResponseFor<NamespaceListOperationsPageAsync>>
+
+        /** @see listOperations */
+        fun listOperations(
+            params: NamespaceListOperationsParams = NamespaceListOperationsParams.none()
+        ): CompletableFuture<HttpResponseFor<NamespaceListOperationsPageAsync>> =
+            listOperations(params, RequestOptions.none())
+
+        /** @see listOperations */
+        fun listOperations(
+            requestOptions: RequestOptions
+        ): CompletableFuture<HttpResponseFor<NamespaceListOperationsPageAsync>> =
+            listOperations(NamespaceListOperationsParams.none(), requestOptions)
 
         /**
          * Returns a raw HTTP response for `get /v2/namespaces/{namespace}/metadata`, but is
