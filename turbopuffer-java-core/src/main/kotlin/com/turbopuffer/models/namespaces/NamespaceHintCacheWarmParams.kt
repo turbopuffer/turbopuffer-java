@@ -9,7 +9,10 @@ import java.util.Objects
 import java.util.Optional
 import kotlin.jvm.optionals.getOrNull
 
-/** Signal turbopuffer to prepare for low-latency requests. */
+/**
+ * Signal turbopuffer to prepare for low-latency requests. See
+ * https://turbopuffer.com/docs/warm-cache.
+ */
 class NamespaceHintCacheWarmParams
 private constructor(
     private val namespace: String?,

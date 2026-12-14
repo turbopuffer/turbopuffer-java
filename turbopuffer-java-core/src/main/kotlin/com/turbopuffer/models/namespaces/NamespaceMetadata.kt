@@ -30,7 +30,7 @@ import java.util.Objects
 import java.util.Optional
 import kotlin.jvm.optionals.getOrNull
 
-/** Metadata about a namespace. */
+/** Metadata about a namespace: its schema, size, timestamps, index status, and configuration. */
 class NamespaceMetadata
 @JsonCreator(mode = JsonCreator.Mode.DISABLED)
 private constructor(
