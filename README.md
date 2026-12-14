@@ -576,8 +576,9 @@ If both options are unset, OkHttp's default connection pool settings are used.
 
 ### Compression
 
-Requests default to not advertising gzip compression. To enable compression so responses are
-transparently decompressed by OkHttp, set the `compression` option to `true`:
+Compression is off by default. To enable it, set the `compression` option to `true`. Request bodies
+over 1 KiB are then gzipped (once, even if the request is retried), and responses are compressed by
+the server and transparently decompressed by OkHttp:
 
 ```java
 TurbopufferClient compressedClient = TurbopufferOkHttpClient.builder()
@@ -592,7 +593,8 @@ Or temporarily override it:
 TurbopufferClient clientWithOptions = client.withOptions(opts -> opts.compression(true));
 ```
 
-Request bodies are never compressed unless you add a custom interceptor.
+Compression trades CPU for bandwidth, so it's worth enabling when the client is bandwidth
+constrained rather than CPU limited.
 
 ### HTTPS
 
