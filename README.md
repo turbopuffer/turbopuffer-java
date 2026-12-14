@@ -96,6 +96,30 @@ System.out.println(ftsResult.rows().get());
 // See https://turbopuffer.com/docs/quickstart for more.
 ```
 
+### Base64 vectors
+
+A `float[]` passed to `Row.Builder` or `Columns.Builder` for the `vector` attribute is sent as a
+base64 string of its little-endian f32 bytes, which is several times smaller and faster to
+serialize than a list of numbers. For other vector attributes, use `putVector` (rows) or
+`putVectors` (columns). A `float[]` for any other attribute is sent as an array of numbers, as
+`[]float` attributes require. Set `vectorEncoding(VectorEncoding.BASE64)` on a query to get vectors back as base64
+strings, and decode them with `Vectors.decode`, passing the vector's dtype if it isn't f32:
+
+```java
+ns.write(NamespaceWriteParams.builder()
+    .distanceMetric(DistanceMetric.COSINE_DISTANCE)
+    .addUpsertRow(Row.builder().put("id", 1).vector(new float[]{0.1f, 0.2f}).build())
+    .build());
+
+var result = ns.query(NamespaceQueryParams.builder()
+    .rankBy(RankBy.vector("vector", List.of(0.1f, 0.2f)))
+    .topK(10)
+    .includeAttributes("vector")
+    .vectorEncoding(VectorEncoding.BASE64)
+    .build());
+float[] vector = Vectors.decode(result.rows().get().get(0).get("vector"));
+```
+
 ## Client configuration
 
 Configure the client using system properties or environment variables:
