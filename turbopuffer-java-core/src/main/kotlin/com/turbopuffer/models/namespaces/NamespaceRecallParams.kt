@@ -49,7 +49,7 @@ private constructor(
     fun includeGroundTruth(): Optional<Boolean> = body.includeGroundTruth()
 
     /**
-     * The number of searches to run.
+     * The number of searches to run. Ignored when `rank_by` is set, which runs one search.
      *
      * @throws TurbopufferInvalidDataException if the JSON field has an unexpected type (e.g. if the
      *   server responded with an unexpected value).
@@ -168,7 +168,7 @@ private constructor(
             body.includeGroundTruth(includeGroundTruth)
         }
 
-        /** The number of searches to run. */
+        /** The number of searches to run. Ignored when `rank_by` is set, which runs one search. */
         fun num(num: Long) = apply { body.num(num) }
 
         /**
@@ -380,7 +380,7 @@ private constructor(
             includeGroundTruth.getOptional("include_ground_truth")
 
         /**
-         * The number of searches to run.
+         * The number of searches to run. Ignored when `rank_by` is set, which runs one search.
          *
          * @throws TurbopufferInvalidDataException if the JSON field has an unexpected type (e.g. if
          *   the server responded with an unexpected value).
@@ -487,7 +487,9 @@ private constructor(
                 this.includeGroundTruth = includeGroundTruth
             }
 
-            /** The number of searches to run. */
+            /**
+             * The number of searches to run. Ignored when `rank_by` is set, which runs one search.
+             */
             fun num(num: Long) = num(JsonField.of(num))
 
             /**

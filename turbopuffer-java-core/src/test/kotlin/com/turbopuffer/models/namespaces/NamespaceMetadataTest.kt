@@ -50,6 +50,7 @@ internal class NamespaceMetadataTest {
                         .build()
                 )
                 .updatedAt(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
+                .lastWriteAt(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
                 .pinning(
                     NamespaceMetadata.Pinning.builder()
                         .replicas(1L)
@@ -108,6 +109,8 @@ internal class NamespaceMetadataTest {
             )
         assertThat(namespaceMetadata.updatedAt())
             .isEqualTo(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
+        assertThat(namespaceMetadata.lastWriteAt())
+            .contains(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
         assertThat(namespaceMetadata.pinning())
             .contains(
                 NamespaceMetadata.Pinning.builder()
@@ -167,6 +170,7 @@ internal class NamespaceMetadataTest {
                         .build()
                 )
                 .updatedAt(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
+                .lastWriteAt(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
                 .pinning(
                     NamespaceMetadata.Pinning.builder()
                         .replicas(1L)
