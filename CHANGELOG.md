@@ -1,5 +1,12 @@
 # Changelog
 
+## [2.13.0](https://github.com/turbopuffer/turbopuffer-java/compare/v2.12.0...v2.13.0) (2026-12-14)
+
+
+### Features
+
+* spec: add last_write_at, defaults, and the delete 404 ([cfe5cc1](https://github.com/turbopuffer/turbopuffer-java/commit/cfe5cc144ec33eb31c0f516febfae033933c4efa))
+
 ## [2.12.0](https://github.com/turbopuffer/turbopuffer-java/compare/v2.11.0...v2.12.0) (2026-10-28)
 
 
