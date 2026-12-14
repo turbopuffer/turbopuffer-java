@@ -20,7 +20,10 @@ import java.util.Objects
 import java.util.Optional
 import kotlin.jvm.optionals.getOrNull
 
-/** Copy all documents from another namespace into this one. */
+/**
+ * Copy all documents from another namespace into this one. See
+ * https://turbopuffer.com/docs/write#param-copy_from_namespace.
+ */
 class NamespaceCopyFromParams
 private constructor(
     private val namespace: String?,
@@ -48,7 +51,8 @@ private constructor(
     fun destEncryption(): Optional<Encryption> = body.destEncryption()
 
     /**
-     * (Optional) An API key for the organization containing the source namespace
+     * (Optional) An API key for the organization containing the source namespace. Omit to copy from
+     * the same organization.
      *
      * @throws TurbopufferInvalidDataException if the JSON field has an unexpected type (e.g. if the
      *   server responded with an unexpected value).
@@ -56,7 +60,8 @@ private constructor(
     fun sourceApiKey(): Optional<String> = body.sourceApiKey()
 
     /**
-     * (Optional) The region of the source namespace.
+     * (Optional) The region of the source namespace, e.g. `aws-us-east-1`. Omit to copy from the
+     * same region.
      *
      * @throws TurbopufferInvalidDataException if the JSON field has an unexpected type (e.g. if the
      *   server responded with an unexpected value).
@@ -189,7 +194,10 @@ private constructor(
         /** Alias for calling [destEncryption] with `Encryption.ofDefault()`. */
         fun destEncryptionDefault() = apply { body.destEncryptionDefault() }
 
-        /** (Optional) An API key for the organization containing the source namespace */
+        /**
+         * (Optional) An API key for the organization containing the source namespace. Omit to copy
+         * from the same organization.
+         */
         fun sourceApiKey(sourceApiKey: String) = apply { body.sourceApiKey(sourceApiKey) }
 
         /**
@@ -203,7 +211,10 @@ private constructor(
             body.sourceApiKey(sourceApiKey)
         }
 
-        /** (Optional) The region of the source namespace. */
+        /**
+         * (Optional) The region of the source namespace, e.g. `aws-us-east-1`. Omit to copy from
+         * the same region.
+         */
         fun sourceRegion(sourceRegion: String) = apply { body.sourceRegion(sourceRegion) }
 
         /**
@@ -367,7 +378,10 @@ private constructor(
 
     override fun _queryParams(): QueryParams = additionalQueryParams
 
-    /** Configuration for copying documents from another namespace. */
+    /**
+     * A request to copy all documents from another namespace into this one, optionally with a
+     * different encryption configuration.
+     */
     class Body
     @JsonCreator(mode = JsonCreator.Mode.DISABLED)
     private constructor(
@@ -411,7 +425,8 @@ private constructor(
         fun destEncryption(): Optional<Encryption> = destEncryption.getOptional("dest_encryption")
 
         /**
-         * (Optional) An API key for the organization containing the source namespace
+         * (Optional) An API key for the organization containing the source namespace. Omit to copy
+         * from the same organization.
          *
          * @throws TurbopufferInvalidDataException if the JSON field has an unexpected type (e.g. if
          *   the server responded with an unexpected value).
@@ -419,7 +434,8 @@ private constructor(
         fun sourceApiKey(): Optional<String> = sourceApiKey.getOptional("source_api_key")
 
         /**
-         * (Optional) The region of the source namespace.
+         * (Optional) The region of the source namespace, e.g. `aws-us-east-1`. Omit to copy from
+         * the same region.
          *
          * @throws TurbopufferInvalidDataException if the JSON field has an unexpected type (e.g. if
          *   the server responded with an unexpected value).
@@ -549,7 +565,10 @@ private constructor(
             /** Alias for calling [destEncryption] with `Encryption.ofDefault()`. */
             fun destEncryptionDefault() = destEncryption(Encryption.ofDefault())
 
-            /** (Optional) An API key for the organization containing the source namespace */
+            /**
+             * (Optional) An API key for the organization containing the source namespace. Omit to
+             * copy from the same organization.
+             */
             fun sourceApiKey(sourceApiKey: String) = sourceApiKey(JsonField.of(sourceApiKey))
 
             /**
@@ -563,7 +582,10 @@ private constructor(
                 this.sourceApiKey = sourceApiKey
             }
 
-            /** (Optional) The region of the source namespace. */
+            /**
+             * (Optional) The region of the source namespace, e.g. `aws-us-east-1`. Omit to copy
+             * from the same region.
+             */
             fun sourceRegion(sourceRegion: String) = sourceRegion(JsonField.of(sourceRegion))
 
             /**

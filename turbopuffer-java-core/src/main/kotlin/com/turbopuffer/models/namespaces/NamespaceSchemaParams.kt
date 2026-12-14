@@ -9,7 +9,7 @@ import java.util.Objects
 import java.util.Optional
 import kotlin.jvm.optionals.getOrNull
 
-/** Get namespace schema. */
+/** Get namespace schema. See https://turbopuffer.com/docs/schema. */
 class NamespaceSchemaParams
 private constructor(
     private val namespace: String?,

@@ -18,7 +18,7 @@ import java.util.Objects
 import java.util.Optional
 import kotlin.jvm.optionals.getOrNull
 
-/** Configuration options for RRF. */
+/** Configuration options for reciprocal rank fusion (RRF). */
 class RrfParams
 @JsonCreator(mode = JsonCreator.Mode.DISABLED)
 private constructor(

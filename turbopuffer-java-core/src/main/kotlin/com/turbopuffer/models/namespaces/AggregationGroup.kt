@@ -10,7 +10,10 @@ import com.turbopuffer.core.toImmutable
 import com.turbopuffer.errors.TurbopufferInvalidDataException
 import java.util.Objects
 
-/** A single aggregation group. */
+/**
+ * A single aggregation group: the attributes of its group key, plus the computed value of each
+ * aggregation, keyed by its label.
+ */
 class AggregationGroup
 @JsonCreator
 private constructor(

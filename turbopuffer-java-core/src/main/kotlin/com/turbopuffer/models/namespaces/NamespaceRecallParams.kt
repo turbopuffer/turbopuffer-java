@@ -19,7 +19,11 @@ import java.util.Objects
 import java.util.Optional
 import kotlin.jvm.optionals.getOrNull
 
-/** Evaluate recall. */
+/**
+ * Evaluate recall. Runs a sample of approximate nearest neighbor (ANN) searches alongside
+ * exhaustive searches for the same query vectors, and reports how many of the true nearest
+ * neighbors the ANN searches found. See https://turbopuffer.com/docs/recall.
+ */
 class NamespaceRecallParams
 private constructor(
     private val namespace: String?,

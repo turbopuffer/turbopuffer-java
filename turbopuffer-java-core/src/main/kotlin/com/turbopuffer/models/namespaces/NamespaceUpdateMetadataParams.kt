@@ -11,7 +11,10 @@ import java.util.Objects
 import java.util.Optional
 import kotlin.jvm.optionals.getOrNull
 
-/** Update metadata configuration for a namespace. */
+/**
+ * Update metadata configuration for a namespace. See
+ * https://turbopuffer.com/docs/metadata#change-metadata.
+ */
 class NamespaceUpdateMetadataParams
 private constructor(
     private val namespace: String?,

@@ -29,7 +29,7 @@ private constructor(
     ) : this(id, mutableMapOf())
 
     /**
-     * The namespace ID.
+     * The name of the namespace.
      *
      * @throws TurbopufferInvalidDataException if the JSON field has an unexpected type or is
      *   unexpectedly missing or null (e.g. if the server responded with an unexpected value).
@@ -80,7 +80,7 @@ private constructor(
             additionalProperties = namespaceSummary.additionalProperties.toMutableMap()
         }
 
-        /** The namespace ID. */
+        /** The name of the namespace. */
         fun id(id: String) = id(JsonField.of(id))
 
         /**

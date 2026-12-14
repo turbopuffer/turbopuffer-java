@@ -20,7 +20,10 @@ import java.util.Objects
 import java.util.Optional
 import kotlin.jvm.optionals.getOrNull
 
-/** Creates an instant, copy-on-write clone of a namespace. */
+/**
+ * Create an instant, copy-on-write clone of a namespace. See
+ * https://turbopuffer.com/docs/branching.
+ */
 class NamespaceBranchFromParams
 private constructor(
     private val namespace: String?,
