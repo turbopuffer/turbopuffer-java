@@ -7,7 +7,7 @@ import com.turbopuffer.core.Enum
 import com.turbopuffer.core.JsonField
 import com.turbopuffer.errors.TurbopufferInvalidDataException
 
-/** The encoding to use for vectors in the response. */
+/** The encoding to use for vectors in the response. Defaults to `float`. */
 class VectorEncoding @JsonCreator private constructor(private val value: JsonField<String>) : Enum {
 
     /**
@@ -21,8 +21,13 @@ class VectorEncoding @JsonCreator private constructor(private val value: JsonFie
 
     companion object {
 
+        /** Return vectors as arrays of numbers. */
         @JvmField val FLOAT = of("float")
 
+        /**
+         * Return vectors as base64-encoded strings of the vector serialized as little-endian
+         * float32.
+         */
         @JvmField val BASE64 = of("base64")
 
         @JvmStatic fun of(value: String) = VectorEncoding(JsonField.of(value))
@@ -30,7 +35,12 @@ class VectorEncoding @JsonCreator private constructor(private val value: JsonFie
 
     /** An enum containing [VectorEncoding]'s known values. */
     enum class Known {
+        /** Return vectors as arrays of numbers. */
         FLOAT,
+        /**
+         * Return vectors as base64-encoded strings of the vector serialized as little-endian
+         * float32.
+         */
         BASE64,
     }
 
@@ -44,7 +54,12 @@ class VectorEncoding @JsonCreator private constructor(private val value: JsonFie
      * - It was constructed with an arbitrary value using the [of] method.
      */
     enum class Value {
+        /** Return vectors as arrays of numbers. */
         FLOAT,
+        /**
+         * Return vectors as base64-encoded strings of the vector serialized as little-endian
+         * float32.
+         */
         BASE64,
         /**
          * An enum member indicating that [VectorEncoding] was instantiated with an unknown value.

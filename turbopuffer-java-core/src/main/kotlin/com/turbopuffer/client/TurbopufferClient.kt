@@ -49,7 +49,7 @@ interface TurbopufferClient {
     /** Creates a client for interacting with a specific namespace. */
     fun namespace(namespace: String): Namespace
 
-    /** List namespaces. */
+    /** List namespaces. See https://turbopuffer.com/docs/namespaces. */
     fun namespaces(): ClientNamespacesPage = namespaces(ClientNamespacesParams.none())
 
     /** @see namespaces */

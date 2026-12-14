@@ -9,7 +9,7 @@ import java.util.Objects
 import java.util.Optional
 import kotlin.jvm.optionals.getOrNull
 
-/** List namespaces. */
+/** List namespaces. See https://turbopuffer.com/docs/namespaces. */
 class ClientNamespacesParams
 private constructor(
     private val cursor: String?,

@@ -33,7 +33,11 @@ import java.util.Objects
 import java.util.Optional
 import kotlin.jvm.optionals.getOrNull
 
-/** Issue multiple concurrent queries filter or search documents. */
+/**
+ * Run multiple queries against a namespace concurrently, such as for a hybrid search. Returns each
+ * query's results separately, or a single combined list when `rerank_by` is set. See
+ * https://turbopuffer.com/docs/query#multi-queries.
+ */
 class NamespaceMultiQueryParams
 private constructor(
     private val namespace: String?,
@@ -45,6 +49,8 @@ private constructor(
     fun namespace(): Optional<String> = Optional.ofNullable(namespace)
 
     /**
+     * The queries to run. Each query has the same parameters as a single query.
+     *
      * @throws TurbopufferInvalidDataException if the JSON field has an unexpected type or is
      *   unexpectedly missing or null (e.g. if the server responded with an unexpected value).
      */
@@ -91,7 +97,7 @@ private constructor(
     fun _rerankBy(): JsonField<RerankBy> = body._rerankBy()
 
     /**
-     * The encoding to use for vectors in the response.
+     * The encoding to use for vectors in the response. Defaults to `float`.
      *
      * @throws TurbopufferInvalidDataException if the JSON field has an unexpected type (e.g. if the
      *   server responded with an unexpected value).
@@ -191,6 +197,7 @@ private constructor(
          */
         fun body(body: Body) = apply { this.body = body.toBuilder() }
 
+        /** The queries to run. Each query has the same parameters as a single query. */
         fun queries(queries: List<Query>) = apply { body.queries(queries) }
 
         /**
@@ -272,7 +279,7 @@ private constructor(
          */
         fun rerankBy(rerankBy: JsonField<RerankBy>) = apply { body.rerankBy(rerankBy) }
 
-        /** The encoding to use for vectors in the response. */
+        /** The encoding to use for vectors in the response. Defaults to `float`. */
         fun vectorEncoding(vectorEncoding: VectorEncoding) = apply {
             body.vectorEncoding(vectorEncoding)
         }
@@ -470,6 +477,8 @@ private constructor(
         ) : this(queries, consistency, limit, offset, rerankBy, vectorEncoding, mutableMapOf())
 
         /**
+         * The queries to run. Each query has the same parameters as a single query.
+         *
          * @throws TurbopufferInvalidDataException if the JSON field has an unexpected type or is
          *   unexpectedly missing or null (e.g. if the server responded with an unexpected value).
          */
@@ -517,7 +526,7 @@ private constructor(
         @JsonProperty("rerank_by") @ExcludeMissing fun _rerankBy(): JsonField<RerankBy> = rerankBy
 
         /**
-         * The encoding to use for vectors in the response.
+         * The encoding to use for vectors in the response. Defaults to `float`.
          *
          * @throws TurbopufferInvalidDataException if the JSON field has an unexpected type (e.g. if
          *   the server responded with an unexpected value).
@@ -612,6 +621,7 @@ private constructor(
                 additionalProperties = body.additionalProperties.toMutableMap()
             }
 
+            /** The queries to run. Each query has the same parameters as a single query. */
             fun queries(queries: List<Query>) = queries(JsonField.of(queries))
 
             /**
@@ -703,7 +713,7 @@ private constructor(
              */
             fun rerankBy(rerankBy: JsonField<RerankBy>) = apply { this.rerankBy = rerankBy }
 
-            /** The encoding to use for vectors in the response. */
+            /** The encoding to use for vectors in the response. Defaults to `float`. */
             fun vectorEncoding(vectorEncoding: VectorEncoding) =
                 vectorEncoding(JsonField.of(vectorEncoding))
 
@@ -974,7 +984,9 @@ private constructor(
             includeAttributes.getOptional("include_attributes")
 
         /**
-         * Limits the documents returned by a query.
+         * Limits the documents returned. Either a total, or an object that can also limit how many
+         * documents share the same attribute values. With a model `rerank_by`, sets how many
+         * candidates to retrieve before reranking.
          *
          * @throws TurbopufferInvalidDataException if the JSON field has an unexpected type (e.g. if
          *   the server responded with an unexpected value).
@@ -1007,7 +1019,7 @@ private constructor(
         @JsonProperty("rank_by") @ExcludeMissing fun _rankBy(): JsonField<RankBy> = rankBy
 
         /**
-         * The number of results to return.
+         * Alias for `limit.total`. The number of results to return.
          *
          * @throws TurbopufferInvalidDataException if the JSON field has an unexpected type (e.g. if
          *   the server responded with an unexpected value).
@@ -1291,7 +1303,11 @@ private constructor(
             fun includeAttributesOfStrings(strings: List<String>) =
                 includeAttributes(IncludeAttributes.ofStrings(strings))
 
-            /** Limits the documents returned by a query. */
+            /**
+             * Limits the documents returned. Either a total, or an object that can also limit how
+             * many documents share the same attribute values. With a model `rerank_by`, sets how
+             * many candidates to retrieve before reranking.
+             */
             fun limit(limit: TopLevelLimit) = limit(JsonField.of(limit))
 
             /**
@@ -1339,7 +1355,7 @@ private constructor(
              */
             fun rankBy(rankBy: JsonField<RankBy>) = apply { this.rankBy = rankBy }
 
-            /** The number of results to return. */
+            /** Alias for `limit.total`. The number of results to return. */
             fun topK(topK: Long) = topK(JsonField.of(topK))
 
             /**
@@ -1680,7 +1696,11 @@ private constructor(
                 "ComputeAttributes{additionalProperties=$additionalProperties}"
         }
 
-        /** Limits the documents returned by a query. */
+        /**
+         * Limits the documents returned. Either a total, or an object that can also limit how many
+         * documents share the same attribute values. With a model `rerank_by`, sets how many
+         * candidates to retrieve before reranking.
+         */
         @JsonDeserialize(using = Limit.Deserializer::class)
         @JsonSerialize(using = Limit.Serializer::class)
         class Limit
@@ -1690,6 +1710,7 @@ private constructor(
             private val _json: JsonValue? = null,
         ) {
 
+            /** Limits the total number of documents returned. */
             fun integer(): Optional<Long> = Optional.ofNullable(integer)
 
             /** Limits the documents returned by a query. */
@@ -1699,6 +1720,7 @@ private constructor(
 
             fun isLimit(): Boolean = limit != null
 
+            /** Limits the total number of documents returned. */
             fun asInteger(): Long = integer.getOrThrow("integer")
 
             /** Limits the documents returned by a query. */
@@ -1818,6 +1840,7 @@ private constructor(
 
             companion object {
 
+                /** Limits the total number of documents returned. */
                 @JvmStatic fun ofInteger(integer: Long) = Limit(integer = integer)
 
                 /** Limits the documents returned by a query. */
@@ -1829,6 +1852,7 @@ private constructor(
              */
             interface Visitor<out T> {
 
+                /** Limits the total number of documents returned. */
                 fun visitInteger(integer: Long): T
 
                 /** Limits the documents returned by a query. */

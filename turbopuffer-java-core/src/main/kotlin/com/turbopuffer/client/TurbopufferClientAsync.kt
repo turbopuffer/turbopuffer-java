@@ -49,7 +49,7 @@ interface TurbopufferClientAsync {
     /** Creates a client for interacting with a specific namespace. */
     fun namespace(namespace: String): NamespaceAsync
 
-    /** List namespaces. */
+    /** List namespaces. See https://turbopuffer.com/docs/namespaces. */
     fun namespaces(): CompletableFuture<ClientNamespacesPageAsync> =
         namespaces(ClientNamespacesParams.none())
 

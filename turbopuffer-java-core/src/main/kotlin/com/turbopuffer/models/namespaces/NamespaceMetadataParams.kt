@@ -9,7 +9,7 @@ import java.util.Objects
 import java.util.Optional
 import kotlin.jvm.optionals.getOrNull
 
-/** Get metadata about a namespace. */
+/** Get metadata about a namespace. See https://turbopuffer.com/docs/metadata. */
 class NamespaceMetadataParams
 private constructor(
     private val namespace: String?,
