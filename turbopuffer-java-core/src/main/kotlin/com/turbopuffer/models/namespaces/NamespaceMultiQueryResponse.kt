@@ -295,6 +295,9 @@ private constructor(
         ) : this(aggregationGroups, aggregations, rows, mutableMapOf())
 
         /**
+         * One object per group, sorted by group key. Only present when both `aggregate_by` and
+         * `group_by` are set.
+         *
          * @throws TurbopufferInvalidDataException if the JSON field has an unexpected type (e.g. if
          *   the server responded with an unexpected value).
          */
@@ -302,6 +305,9 @@ private constructor(
             aggregationGroups.getOptional("aggregation_groups")
 
         /**
+         * Maps the label of each aggregation in `aggregate_by` to its computed value. Only present
+         * when `aggregate_by` is set without `group_by`.
+         *
          * @throws TurbopufferInvalidDataException if the JSON field has an unexpected type (e.g. if
          *   the server responded with an unexpected value).
          */
@@ -377,6 +383,10 @@ private constructor(
                 additionalProperties = result.additionalProperties.toMutableMap()
             }
 
+            /**
+             * One object per group, sorted by group key. Only present when both `aggregate_by` and
+             * `group_by` are set.
+             */
             fun aggregationGroups(aggregationGroups: List<AggregationGroup>) =
                 aggregationGroups(JsonField.of(aggregationGroups))
 
@@ -403,6 +413,10 @@ private constructor(
                     }
             }
 
+            /**
+             * Maps the label of each aggregation in `aggregate_by` to its computed value. Only
+             * present when `aggregate_by` is set without `group_by`.
+             */
             fun aggregations(aggregations: Aggregations) = aggregations(JsonField.of(aggregations))
 
             /**
@@ -518,6 +532,10 @@ private constructor(
                 (aggregations.asKnown().getOrNull()?.validity() ?: 0) +
                 (rows.asKnown().getOrNull()?.sumOf { it.validity().toInt() } ?: 0)
 
+        /**
+         * Maps the label of each aggregation in `aggregate_by` to its computed value. Only present
+         * when `aggregate_by` is set without `group_by`.
+         */
         class Aggregations
         @JsonCreator
         private constructor(

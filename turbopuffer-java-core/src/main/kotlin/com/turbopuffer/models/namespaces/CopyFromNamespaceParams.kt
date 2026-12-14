@@ -27,7 +27,11 @@ import java.util.Collections
 import java.util.Objects
 import java.util.Optional
 
-/** The namespace to copy documents from. */
+/**
+ * Copies all documents from another namespace into this one. The destination namespace must be
+ * empty. Either the name of a namespace in the same organization and region, or a configuration
+ * object to copy from another organization or region.
+ */
 @JsonDeserialize(using = CopyFromNamespaceParams.Deserializer::class)
 @JsonSerialize(using = CopyFromNamespaceParams.Serializer::class)
 class CopyFromNamespaceParams
@@ -277,7 +281,8 @@ private constructor(
         fun sourceNamespace(): String = sourceNamespace.getRequired("source_namespace")
 
         /**
-         * (Optional) An API key for the organization containing the source namespace
+         * (Optional) An API key for the organization containing the source namespace. Omit to copy
+         * from the same organization.
          *
          * @throws TurbopufferInvalidDataException if the JSON field has an unexpected type (e.g. if
          *   the server responded with an unexpected value).
@@ -285,7 +290,8 @@ private constructor(
         fun sourceApiKey(): Optional<String> = sourceApiKey.getOptional("source_api_key")
 
         /**
-         * (Optional) The region of the source namespace.
+         * (Optional) The region of the source namespace, e.g. `aws-us-east-1`. Omit to copy from
+         * the same region.
          *
          * @throws TurbopufferInvalidDataException if the JSON field has an unexpected type (e.g. if
          *   the server responded with an unexpected value).
@@ -378,7 +384,10 @@ private constructor(
                 this.sourceNamespace = sourceNamespace
             }
 
-            /** (Optional) An API key for the organization containing the source namespace */
+            /**
+             * (Optional) An API key for the organization containing the source namespace. Omit to
+             * copy from the same organization.
+             */
             fun sourceApiKey(sourceApiKey: String) = sourceApiKey(JsonField.of(sourceApiKey))
 
             /**
@@ -392,7 +401,10 @@ private constructor(
                 this.sourceApiKey = sourceApiKey
             }
 
-            /** (Optional) The region of the source namespace. */
+            /**
+             * (Optional) The region of the source namespace, e.g. `aws-us-east-1`. Omit to copy
+             * from the same region.
+             */
             fun sourceRegion(sourceRegion: String) = sourceRegion(JsonField.of(sourceRegion))
 
             /**

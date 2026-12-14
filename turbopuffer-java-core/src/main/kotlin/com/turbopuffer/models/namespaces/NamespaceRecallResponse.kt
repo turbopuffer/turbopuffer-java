@@ -19,7 +19,7 @@ import java.util.Objects
 import java.util.Optional
 import kotlin.jvm.optionals.getOrNull
 
-/** The response to a successful cache warm request. */
+/** The response to a successful recall evaluation. */
 class NamespaceRecallResponse
 @JsonCreator(mode = JsonCreator.Mode.DISABLED)
 private constructor(

@@ -22,7 +22,7 @@ import java.util.Objects
 import java.util.Optional
 import kotlin.jvm.optionals.getOrNull
 
-/** Create, update, or delete documents. */
+/** Create, update, or delete documents. See https://turbopuffer.com/docs/write. */
 class NamespaceWriteParams
 private constructor(
     private val namespace: String?,
@@ -34,7 +34,8 @@ private constructor(
     fun namespace(): Optional<String> = Optional.ofNullable(namespace)
 
     /**
-     * The namespace to create an instant, copy-on-write clone of.
+     * Creates an instant, copy-on-write clone of another namespace. The destination namespace must
+     * be empty. After branching, writes to either namespace don't affect the other.
      *
      * @throws TurbopufferInvalidDataException if the JSON field has an unexpected type (e.g. if the
      *   server responded with an unexpected value).
@@ -42,7 +43,9 @@ private constructor(
     fun branchFromNamespace(): Optional<BranchFromNamespaceParams> = body.branchFromNamespace()
 
     /**
-     * The namespace to copy documents from.
+     * Copies all documents from another namespace into this one. The destination namespace must be
+     * empty. Either the name of a namespace in the same organization and region, or a configuration
+     * object to copy from another organization or region.
      *
      * @throws TurbopufferInvalidDataException if the JSON field has an unexpected type (e.g. if the
      *   server responded with an unexpected value).
@@ -61,7 +64,9 @@ private constructor(
     fun createNamespace(): Optional<Boolean> = body.createNamespace()
 
     /**
-     * The filter specifying which documents to delete.
+     * Deletes every document that matches this filter. Uses the same syntax as `filters` in a
+     * query. Applied before any other write operations in the same request. `delete_condition`
+     * doesn't apply to it.
      *
      * This arbitrary value can be deserialized into a custom type using the `convert` method:
      * ```java
@@ -71,7 +76,10 @@ private constructor(
     fun _deleteByFilter(): JsonValue = body._deleteByFilter()
 
     /**
-     * Allow partial completion when filter matches too many documents.
+     * If `true`, a `delete_by_filter` that matches more than the maximum number of documents (see
+     * https://turbopuffer.com/docs/limits) deletes up to that maximum, and sets `rows_remaining` in
+     * the response if more documents may match. Repeat the request to delete the rest. If `false`,
+     * such a request fails and deletes nothing.
      *
      * @throws TurbopufferInvalidDataException if the JSON field has an unexpected type (e.g. if the
      *   server responded with an unexpected value).
@@ -90,13 +98,18 @@ private constructor(
     fun _deleteCondition(): JsonValue = body._deleteCondition()
 
     /**
+     * The IDs of documents to delete.
+     *
      * @throws TurbopufferInvalidDataException if the JSON field has an unexpected type (e.g. if the
      *   server responded with an unexpected value).
      */
     fun deletes(): Optional<List<Id>> = body.deletes()
 
     /**
-     * Disables write throttling (HTTP 429 responses) during high-volume ingestion.
+     * Disables write throttling (HTTP 429 responses) when a namespace's unindexed data exceeds its
+     * limit, such as during initial data loading or bulk updates. While over the limit, strongly
+     * consistent queries fail, so use eventual consistency instead, which searches only part of the
+     * unindexed data.
      *
      * @throws TurbopufferInvalidDataException if the JSON field has an unexpected type (e.g. if the
      *   server responded with an unexpected value).
@@ -120,7 +133,8 @@ private constructor(
     fun encryption(): Optional<Encryption> = body.encryption()
 
     /**
-     * Sets the attributes in `patch` on every document that matches `filters`.
+     * Sets the attributes in `patch` on every document that matches `filters`. Applied after
+     * `delete_by_filter` but before any other write operations in the same request.
      *
      * @throws TurbopufferInvalidDataException if the JSON field has an unexpected type (e.g. if the
      *   server responded with an unexpected value).
@@ -128,7 +142,10 @@ private constructor(
     fun patchByFilter(): Optional<PatchByFilter> = body.patchByFilter()
 
     /**
-     * Allow partial completion when filter matches too many documents.
+     * If `true`, a `patch_by_filter` that matches more than the maximum number of documents (see
+     * https://turbopuffer.com/docs/limits) patches up to that maximum, and sets `rows_remaining` in
+     * the response if more documents may match. Repeat the request to patch the rest. If `false`,
+     * such a request fails and patches nothing.
      *
      * @throws TurbopufferInvalidDataException if the JSON field has an unexpected type (e.g. if the
      *   server responded with an unexpected value).
@@ -136,8 +153,9 @@ private constructor(
     fun patchByFilterAllowPartial(): Optional<Boolean> = body.patchByFilterAllowPartial()
 
     /**
-     * A list of documents in columnar format. Each key is a column name, mapped to an array of
-     * values for that column.
+     * Documents to patch, in a columnar format. Like `upsert_columns`, but only the specified
+     * attributes are written. Patches to IDs that don't exist are ignored. Vector attributes and
+     * embedding sources can't be patched.
      *
      * @throws TurbopufferInvalidDataException if the JSON field has an unexpected type (e.g. if the
      *   server responded with an unexpected value).
@@ -156,6 +174,10 @@ private constructor(
     fun _patchCondition(): JsonValue = body._patchCondition()
 
     /**
+     * Documents to patch, in a row-based format. Like `upsert_rows`, but only the specified
+     * attributes are written. Patches to IDs that don't exist are ignored. Vector attributes and
+     * embedding sources can't be patched.
+     *
      * @throws TurbopufferInvalidDataException if the JSON field has an unexpected type (e.g. if the
      *   server responded with an unexpected value).
      */
@@ -190,8 +212,8 @@ private constructor(
     fun sharding(): Optional<ShardingConfig> = body.sharding()
 
     /**
-     * A list of documents in columnar format. Each key is a column name, mapped to an array of
-     * values for that column.
+     * Documents to upsert, in a columnar format. Existing documents with matching IDs are
+     * overwritten entirely. Use `patch_columns` to update only specific attributes.
      *
      * @throws TurbopufferInvalidDataException if the JSON field has an unexpected type (e.g. if the
      *   server responded with an unexpected value).
@@ -210,6 +232,11 @@ private constructor(
     fun _upsertCondition(): JsonValue = body._upsertCondition()
 
     /**
+     * Documents to upsert, in a row-based format. Each row has an `id` and any number of other
+     * attributes. Existing documents with matching IDs are overwritten entirely. Use `patch_rows`
+     * to update only specific attributes. If the namespace has vector attributes, every document
+     * must include all of them.
+     *
      * @throws TurbopufferInvalidDataException if the JSON field has an unexpected type (e.g. if the
      *   server responded with an unexpected value).
      */
@@ -393,7 +420,10 @@ private constructor(
          */
         fun body(body: Body) = apply { this.body = body.toBuilder() }
 
-        /** The namespace to create an instant, copy-on-write clone of. */
+        /**
+         * Creates an instant, copy-on-write clone of another namespace. The destination namespace
+         * must be empty. After branching, writes to either namespace don't affect the other.
+         */
         fun branchFromNamespace(branchFromNamespace: BranchFromNamespaceParams) = apply {
             body.branchFromNamespace(branchFromNamespace)
         }
@@ -424,7 +454,11 @@ private constructor(
                 body.branchFromNamespace(config)
             }
 
-        /** The namespace to copy documents from. */
+        /**
+         * Copies all documents from another namespace into this one. The destination namespace must
+         * be empty. Either the name of a namespace in the same organization and region, or a
+         * configuration object to copy from another organization or region.
+         */
         fun copyFromNamespace(copyFromNamespace: CopyFromNamespaceParams) = apply {
             body.copyFromNamespace(copyFromNamespace)
         }
@@ -473,12 +507,21 @@ private constructor(
             body.createNamespace(createNamespace)
         }
 
-        /** The filter specifying which documents to delete. */
+        /**
+         * Deletes every document that matches this filter. Uses the same syntax as `filters` in a
+         * query. Applied before any other write operations in the same request. `delete_condition`
+         * doesn't apply to it.
+         */
         fun deleteByFilter(deleteByFilter: JsonValue) = apply {
             body.deleteByFilter(deleteByFilter)
         }
 
-        /** Allow partial completion when filter matches too many documents. */
+        /**
+         * If `true`, a `delete_by_filter` that matches more than the maximum number of documents
+         * (see https://turbopuffer.com/docs/limits) deletes up to that maximum, and sets
+         * `rows_remaining` in the response if more documents may match. Repeat the request to
+         * delete the rest. If `false`, such a request fails and deletes nothing.
+         */
         fun deleteByFilterAllowPartial(deleteByFilterAllowPartial: Boolean) = apply {
             body.deleteByFilterAllowPartial(deleteByFilterAllowPartial)
         }
@@ -502,6 +545,7 @@ private constructor(
             body.deleteCondition(deleteCondition)
         }
 
+        /** The IDs of documents to delete. */
         fun deletes(deletes: List<Id>) = apply { body.deletes(deletes) }
 
         /**
@@ -526,7 +570,12 @@ private constructor(
         /** Alias for calling [addDelete] with `Id.ofInteger(integer)`. */
         fun addDelete(integer: Long) = apply { body.addDelete(integer) }
 
-        /** Disables write throttling (HTTP 429 responses) during high-volume ingestion. */
+        /**
+         * Disables write throttling (HTTP 429 responses) when a namespace's unindexed data exceeds
+         * its limit, such as during initial data loading or bulk updates. While over the limit,
+         * strongly consistent queries fail, so use eventual consistency instead, which searches
+         * only part of the unindexed data.
+         */
         fun disableBackpressure(disableBackpressure: Boolean) = apply {
             body.disableBackpressure(disableBackpressure)
         }
@@ -578,7 +627,10 @@ private constructor(
         /** Alias for calling [encryption] with `Encryption.ofDefault()`. */
         fun encryptionDefault() = apply { body.encryptionDefault() }
 
-        /** Sets the attributes in `patch` on every document that matches `filters`. */
+        /**
+         * Sets the attributes in `patch` on every document that matches `filters`. Applied after
+         * `delete_by_filter` but before any other write operations in the same request.
+         */
         fun patchByFilter(patchByFilter: PatchByFilter) = apply {
             body.patchByFilter(patchByFilter)
         }
@@ -594,7 +646,12 @@ private constructor(
             body.patchByFilter(patchByFilter)
         }
 
-        /** Allow partial completion when filter matches too many documents. */
+        /**
+         * If `true`, a `patch_by_filter` that matches more than the maximum number of documents
+         * (see https://turbopuffer.com/docs/limits) patches up to that maximum, and sets
+         * `rows_remaining` in the response if more documents may match. Repeat the request to patch
+         * the rest. If `false`, such a request fails and patches nothing.
+         */
         fun patchByFilterAllowPartial(patchByFilterAllowPartial: Boolean) = apply {
             body.patchByFilterAllowPartial(patchByFilterAllowPartial)
         }
@@ -611,8 +668,9 @@ private constructor(
         }
 
         /**
-         * A list of documents in columnar format. Each key is a column name, mapped to an array of
-         * values for that column.
+         * Documents to patch, in a columnar format. Like `upsert_columns`, but only the specified
+         * attributes are written. Patches to IDs that don't exist are ignored. Vector attributes
+         * and embedding sources can't be patched.
          */
         fun patchColumns(patchColumns: Columns) = apply { body.patchColumns(patchColumns) }
 
@@ -635,6 +693,11 @@ private constructor(
             body.patchCondition(patchCondition)
         }
 
+        /**
+         * Documents to patch, in a row-based format. Like `upsert_rows`, but only the specified
+         * attributes are written. Patches to IDs that don't exist are ignored. Vector attributes
+         * and embedding sources can't be patched.
+         */
         fun patchRows(patchRows: List<Row>) = apply { body.patchRows(patchRows) }
 
         /**
@@ -701,8 +764,8 @@ private constructor(
         fun sharding(sharding: JsonField<ShardingConfig>) = apply { body.sharding(sharding) }
 
         /**
-         * A list of documents in columnar format. Each key is a column name, mapped to an array of
-         * values for that column.
+         * Documents to upsert, in a columnar format. Existing documents with matching IDs are
+         * overwritten entirely. Use `patch_columns` to update only specific attributes.
          */
         fun upsertColumns(upsertColumns: Columns) = apply { body.upsertColumns(upsertColumns) }
 
@@ -725,6 +788,12 @@ private constructor(
             body.upsertCondition(upsertCondition)
         }
 
+        /**
+         * Documents to upsert, in a row-based format. Each row has an `id` and any number of other
+         * attributes. Existing documents with matching IDs are overwritten entirely. Use
+         * `patch_rows` to update only specific attributes. If the namespace has vector attributes,
+         * every document must include all of them.
+         */
         fun upsertRows(upsertRows: List<Row>) = apply { body.upsertRows(upsertRows) }
 
         /**
@@ -1003,7 +1072,8 @@ private constructor(
         )
 
         /**
-         * The namespace to create an instant, copy-on-write clone of.
+         * Creates an instant, copy-on-write clone of another namespace. The destination namespace
+         * must be empty. After branching, writes to either namespace don't affect the other.
          *
          * @throws TurbopufferInvalidDataException if the JSON field has an unexpected type (e.g. if
          *   the server responded with an unexpected value).
@@ -1012,7 +1082,9 @@ private constructor(
             branchFromNamespace.getOptional("branch_from_namespace")
 
         /**
-         * The namespace to copy documents from.
+         * Copies all documents from another namespace into this one. The destination namespace must
+         * be empty. Either the name of a namespace in the same organization and region, or a
+         * configuration object to copy from another organization or region.
          *
          * @throws TurbopufferInvalidDataException if the JSON field has an unexpected type (e.g. if
          *   the server responded with an unexpected value).
@@ -1032,7 +1104,9 @@ private constructor(
         fun createNamespace(): Optional<Boolean> = createNamespace.getOptional("create_namespace")
 
         /**
-         * The filter specifying which documents to delete.
+         * Deletes every document that matches this filter. Uses the same syntax as `filters` in a
+         * query. Applied before any other write operations in the same request. `delete_condition`
+         * doesn't apply to it.
          *
          * This arbitrary value can be deserialized into a custom type using the `convert` method:
          * ```java
@@ -1044,7 +1118,10 @@ private constructor(
         fun _deleteByFilter(): JsonValue = deleteByFilter
 
         /**
-         * Allow partial completion when filter matches too many documents.
+         * If `true`, a `delete_by_filter` that matches more than the maximum number of documents
+         * (see https://turbopuffer.com/docs/limits) deletes up to that maximum, and sets
+         * `rows_remaining` in the response if more documents may match. Repeat the request to
+         * delete the rest. If `false`, such a request fails and deletes nothing.
          *
          * @throws TurbopufferInvalidDataException if the JSON field has an unexpected type (e.g. if
          *   the server responded with an unexpected value).
@@ -1066,13 +1143,18 @@ private constructor(
         fun _deleteCondition(): JsonValue = deleteCondition
 
         /**
+         * The IDs of documents to delete.
+         *
          * @throws TurbopufferInvalidDataException if the JSON field has an unexpected type (e.g. if
          *   the server responded with an unexpected value).
          */
         fun deletes(): Optional<List<Id>> = deletes.getOptional("deletes")
 
         /**
-         * Disables write throttling (HTTP 429 responses) during high-volume ingestion.
+         * Disables write throttling (HTTP 429 responses) when a namespace's unindexed data exceeds
+         * its limit, such as during initial data loading or bulk updates. While over the limit,
+         * strongly consistent queries fail, so use eventual consistency instead, which searches
+         * only part of the unindexed data.
          *
          * @throws TurbopufferInvalidDataException if the JSON field has an unexpected type (e.g. if
          *   the server responded with an unexpected value).
@@ -1098,7 +1180,8 @@ private constructor(
         fun encryption(): Optional<Encryption> = encryption.getOptional("encryption")
 
         /**
-         * Sets the attributes in `patch` on every document that matches `filters`.
+         * Sets the attributes in `patch` on every document that matches `filters`. Applied after
+         * `delete_by_filter` but before any other write operations in the same request.
          *
          * @throws TurbopufferInvalidDataException if the JSON field has an unexpected type (e.g. if
          *   the server responded with an unexpected value).
@@ -1106,7 +1189,10 @@ private constructor(
         fun patchByFilter(): Optional<PatchByFilter> = patchByFilter.getOptional("patch_by_filter")
 
         /**
-         * Allow partial completion when filter matches too many documents.
+         * If `true`, a `patch_by_filter` that matches more than the maximum number of documents
+         * (see https://turbopuffer.com/docs/limits) patches up to that maximum, and sets
+         * `rows_remaining` in the response if more documents may match. Repeat the request to patch
+         * the rest. If `false`, such a request fails and patches nothing.
          *
          * @throws TurbopufferInvalidDataException if the JSON field has an unexpected type (e.g. if
          *   the server responded with an unexpected value).
@@ -1115,8 +1201,9 @@ private constructor(
             patchByFilterAllowPartial.getOptional("patch_by_filter_allow_partial")
 
         /**
-         * A list of documents in columnar format. Each key is a column name, mapped to an array of
-         * values for that column.
+         * Documents to patch, in a columnar format. Like `upsert_columns`, but only the specified
+         * attributes are written. Patches to IDs that don't exist are ignored. Vector attributes
+         * and embedding sources can't be patched.
          *
          * @throws TurbopufferInvalidDataException if the JSON field has an unexpected type (e.g. if
          *   the server responded with an unexpected value).
@@ -1137,6 +1224,10 @@ private constructor(
         fun _patchCondition(): JsonValue = patchCondition
 
         /**
+         * Documents to patch, in a row-based format. Like `upsert_rows`, but only the specified
+         * attributes are written. Patches to IDs that don't exist are ignored. Vector attributes
+         * and embedding sources can't be patched.
+         *
          * @throws TurbopufferInvalidDataException if the JSON field has an unexpected type (e.g. if
          *   the server responded with an unexpected value).
          */
@@ -1172,8 +1263,8 @@ private constructor(
         fun sharding(): Optional<ShardingConfig> = sharding.getOptional("sharding")
 
         /**
-         * A list of documents in columnar format. Each key is a column name, mapped to an array of
-         * values for that column.
+         * Documents to upsert, in a columnar format. Existing documents with matching IDs are
+         * overwritten entirely. Use `patch_columns` to update only specific attributes.
          *
          * @throws TurbopufferInvalidDataException if the JSON field has an unexpected type (e.g. if
          *   the server responded with an unexpected value).
@@ -1194,6 +1285,11 @@ private constructor(
         fun _upsertCondition(): JsonValue = upsertCondition
 
         /**
+         * Documents to upsert, in a row-based format. Each row has an `id` and any number of other
+         * attributes. Existing documents with matching IDs are overwritten entirely. Use
+         * `patch_rows` to update only specific attributes. If the namespace has vector attributes,
+         * every document must include all of them.
+         *
          * @throws TurbopufferInvalidDataException if the JSON field has an unexpected type (e.g. if
          *   the server responded with an unexpected value).
          */
@@ -1429,7 +1525,11 @@ private constructor(
                 additionalProperties = body.additionalProperties.toMutableMap()
             }
 
-            /** The namespace to create an instant, copy-on-write clone of. */
+            /**
+             * Creates an instant, copy-on-write clone of another namespace. The destination
+             * namespace must be empty. After branching, writes to either namespace don't affect the
+             * other.
+             */
             fun branchFromNamespace(branchFromNamespace: BranchFromNamespaceParams) =
                 branchFromNamespace(JsonField.of(branchFromNamespace))
 
@@ -1459,7 +1559,11 @@ private constructor(
             fun branchFromNamespace(config: BranchFromNamespaceParams.BranchFromNamespaceConfig) =
                 branchFromNamespace(BranchFromNamespaceParams.ofConfig(config))
 
-            /** The namespace to copy documents from. */
+            /**
+             * Copies all documents from another namespace into this one. The destination namespace
+             * must be empty. Either the name of a namespace in the same organization and region, or
+             * a configuration object to copy from another organization or region.
+             */
             fun copyFromNamespace(copyFromNamespace: CopyFromNamespaceParams) =
                 copyFromNamespace(JsonField.of(copyFromNamespace))
 
@@ -1508,12 +1612,21 @@ private constructor(
                 this.createNamespace = createNamespace
             }
 
-            /** The filter specifying which documents to delete. */
+            /**
+             * Deletes every document that matches this filter. Uses the same syntax as `filters` in
+             * a query. Applied before any other write operations in the same request.
+             * `delete_condition` doesn't apply to it.
+             */
             fun deleteByFilter(deleteByFilter: JsonValue) = apply {
                 this.deleteByFilter = deleteByFilter
             }
 
-            /** Allow partial completion when filter matches too many documents. */
+            /**
+             * If `true`, a `delete_by_filter` that matches more than the maximum number of
+             * documents (see https://turbopuffer.com/docs/limits) deletes up to that maximum, and
+             * sets `rows_remaining` in the response if more documents may match. Repeat the request
+             * to delete the rest. If `false`, such a request fails and deletes nothing.
+             */
             fun deleteByFilterAllowPartial(deleteByFilterAllowPartial: Boolean) =
                 deleteByFilterAllowPartial(JsonField.of(deleteByFilterAllowPartial))
 
@@ -1536,6 +1649,7 @@ private constructor(
                 this.deleteCondition = deleteCondition
             }
 
+            /** The IDs of documents to delete. */
             fun deletes(deletes: List<Id>) = deletes(JsonField.of(deletes))
 
             /**
@@ -1567,7 +1681,12 @@ private constructor(
             /** Alias for calling [addDelete] with `Id.ofInteger(integer)`. */
             fun addDelete(integer: Long) = addDelete(Id.ofInteger(integer))
 
-            /** Disables write throttling (HTTP 429 responses) during high-volume ingestion. */
+            /**
+             * Disables write throttling (HTTP 429 responses) when a namespace's unindexed data
+             * exceeds its limit, such as during initial data loading or bulk updates. While over
+             * the limit, strongly consistent queries fail, so use eventual consistency instead,
+             * which searches only part of the unindexed data.
+             */
             fun disableBackpressure(disableBackpressure: Boolean) =
                 disableBackpressure(JsonField.of(disableBackpressure))
 
@@ -1620,7 +1739,10 @@ private constructor(
             /** Alias for calling [encryption] with `Encryption.ofDefault()`. */
             fun encryptionDefault() = encryption(Encryption.ofDefault())
 
-            /** Sets the attributes in `patch` on every document that matches `filters`. */
+            /**
+             * Sets the attributes in `patch` on every document that matches `filters`. Applied
+             * after `delete_by_filter` but before any other write operations in the same request.
+             */
             fun patchByFilter(patchByFilter: PatchByFilter) =
                 patchByFilter(JsonField.of(patchByFilter))
 
@@ -1635,7 +1757,12 @@ private constructor(
                 this.patchByFilter = patchByFilter
             }
 
-            /** Allow partial completion when filter matches too many documents. */
+            /**
+             * If `true`, a `patch_by_filter` that matches more than the maximum number of documents
+             * (see https://turbopuffer.com/docs/limits) patches up to that maximum, and sets
+             * `rows_remaining` in the response if more documents may match. Repeat the request to
+             * patch the rest. If `false`, such a request fails and patches nothing.
+             */
             fun patchByFilterAllowPartial(patchByFilterAllowPartial: Boolean) =
                 patchByFilterAllowPartial(JsonField.of(patchByFilterAllowPartial))
 
@@ -1651,8 +1778,9 @@ private constructor(
             }
 
             /**
-             * A list of documents in columnar format. Each key is a column name, mapped to an array
-             * of values for that column.
+             * Documents to patch, in a columnar format. Like `upsert_columns`, but only the
+             * specified attributes are written. Patches to IDs that don't exist are ignored. Vector
+             * attributes and embedding sources can't be patched.
              */
             fun patchColumns(patchColumns: Columns) = patchColumns(JsonField.of(patchColumns))
 
@@ -1675,6 +1803,11 @@ private constructor(
                 this.patchCondition = patchCondition
             }
 
+            /**
+             * Documents to patch, in a row-based format. Like `upsert_rows`, but only the specified
+             * attributes are written. Patches to IDs that don't exist are ignored. Vector
+             * attributes and embedding sources can't be patched.
+             */
             fun patchRows(patchRows: List<Row>) = patchRows(JsonField.of(patchRows))
 
             /**
@@ -1749,8 +1882,8 @@ private constructor(
             fun sharding(sharding: JsonField<ShardingConfig>) = apply { this.sharding = sharding }
 
             /**
-             * A list of documents in columnar format. Each key is a column name, mapped to an array
-             * of values for that column.
+             * Documents to upsert, in a columnar format. Existing documents with matching IDs are
+             * overwritten entirely. Use `patch_columns` to update only specific attributes.
              */
             fun upsertColumns(upsertColumns: Columns) = upsertColumns(JsonField.of(upsertColumns))
 
@@ -1773,6 +1906,12 @@ private constructor(
                 this.upsertCondition = upsertCondition
             }
 
+            /**
+             * Documents to upsert, in a row-based format. Each row has an `id` and any number of
+             * other attributes. Existing documents with matching IDs are overwritten entirely. Use
+             * `patch_rows` to update only specific attributes. If the namespace has vector
+             * attributes, every document must include all of them.
+             */
             fun upsertRows(upsertRows: List<Row>) = upsertRows(JsonField.of(upsertRows))
 
             /**
@@ -1982,7 +2121,10 @@ private constructor(
             "Body{branchFromNamespace=$branchFromNamespace, copyFromNamespace=$copyFromNamespace, createNamespace=$createNamespace, deleteByFilter=$deleteByFilter, deleteByFilterAllowPartial=$deleteByFilterAllowPartial, deleteCondition=$deleteCondition, deletes=$deletes, disableBackpressure=$disableBackpressure, distanceMetric=$distanceMetric, encryption=$encryption, patchByFilter=$patchByFilter, patchByFilterAllowPartial=$patchByFilterAllowPartial, patchColumns=$patchColumns, patchCondition=$patchCondition, patchRows=$patchRows, returnAffectedIds=$returnAffectedIds, schema=$schema, sharding=$sharding, upsertColumns=$upsertColumns, upsertCondition=$upsertCondition, upsertRows=$upsertRows, additionalProperties=$additionalProperties}"
     }
 
-    /** Sets the attributes in `patch` on every document that matches `filters`. */
+    /**
+     * Sets the attributes in `patch` on every document that matches `filters`. Applied after
+     * `delete_by_filter` but before any other write operations in the same request.
+     */
     class PatchByFilter
     @JsonCreator(mode = JsonCreator.Mode.DISABLED)
     private constructor(
@@ -2008,6 +2150,9 @@ private constructor(
         @JsonProperty("filters") @ExcludeMissing fun _filters(): JsonValue = filters
 
         /**
+         * The attributes to set on each matching document, mapped to their new values. Vector
+         * attributes and embedding sources can't be patched.
+         *
          * @throws TurbopufferInvalidDataException if the JSON field has an unexpected type or is
          *   unexpectedly missing or null (e.g. if the server responded with an unexpected value).
          */
@@ -2063,6 +2208,10 @@ private constructor(
             /** Filter by attributes. Same syntax as the query endpoint. */
             fun filters(filters: JsonValue) = apply { this.filters = filters }
 
+            /**
+             * The attributes to set on each matching document, mapped to their new values. Vector
+             * attributes and embedding sources can't be patched.
+             */
             fun patch(patch: Patch) = patch(JsonField.of(patch))
 
             /**
@@ -2150,6 +2299,10 @@ private constructor(
          */
         @JvmSynthetic internal fun validity(): Int = (patch.asKnown().getOrNull()?.validity() ?: 0)
 
+        /**
+         * The attributes to set on each matching document, mapped to their new values. Vector
+         * attributes and embedding sources can't be patched.
+         */
         class Patch
         @JsonCreator
         private constructor(

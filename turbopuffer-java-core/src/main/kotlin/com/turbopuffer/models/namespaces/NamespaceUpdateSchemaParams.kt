@@ -16,7 +16,7 @@ import java.util.Objects
 import java.util.Optional
 import kotlin.jvm.optionals.getOrNull
 
-/** Update namespace schema. */
+/** Update namespace schema. See https://turbopuffer.com/docs/schema#change-the-schema. */
 class NamespaceUpdateSchemaParams
 private constructor(
     private val namespace: String?,

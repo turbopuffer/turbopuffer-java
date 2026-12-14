@@ -49,7 +49,7 @@ interface TurbopufferClient {
 
     fun namespaces(): NamespaceService
 
-    /** List namespaces. */
+    /** List namespaces. See https://turbopuffer.com/docs/namespaces. */
     fun namespaces(): ClientNamespacesPage = namespaces(ClientNamespacesParams.none())
 
     /** @see namespaces */
