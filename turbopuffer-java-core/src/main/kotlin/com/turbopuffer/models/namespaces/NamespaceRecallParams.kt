@@ -49,7 +49,8 @@ private constructor(
     fun includeGroundTruth(): Optional<Boolean> = body.includeGroundTruth()
 
     /**
-     * The number of searches to run. Ignored when `rank_by` is set, which runs one search.
+     * The number of searches to run. Defaults to 25 when `rank_by` is omitted. When `rank_by` is
+     * set, omit `num` or set it to 1.
      *
      * @throws TurbopufferInvalidDataException if the JSON field has an unexpected type (e.g. if the
      *   server responded with an unexpected value).
@@ -168,7 +169,10 @@ private constructor(
             body.includeGroundTruth(includeGroundTruth)
         }
 
-        /** The number of searches to run. Ignored when `rank_by` is set, which runs one search. */
+        /**
+         * The number of searches to run. Defaults to 25 when `rank_by` is omitted. When `rank_by`
+         * is set, omit `num` or set it to 1.
+         */
         fun num(num: Long) = apply { body.num(num) }
 
         /**
@@ -380,7 +384,8 @@ private constructor(
             includeGroundTruth.getOptional("include_ground_truth")
 
         /**
-         * The number of searches to run. Ignored when `rank_by` is set, which runs one search.
+         * The number of searches to run. Defaults to 25 when `rank_by` is omitted. When `rank_by`
+         * is set, omit `num` or set it to 1.
          *
          * @throws TurbopufferInvalidDataException if the JSON field has an unexpected type (e.g. if
          *   the server responded with an unexpected value).
@@ -488,7 +493,8 @@ private constructor(
             }
 
             /**
-             * The number of searches to run. Ignored when `rank_by` is set, which runs one search.
+             * The number of searches to run. Defaults to 25 when `rank_by` is omitted. When
+             * `rank_by` is set, omit `num` or set it to 1.
              */
             fun num(num: Long) = num(JsonField.of(num))
 
