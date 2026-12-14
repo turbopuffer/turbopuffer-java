@@ -113,7 +113,12 @@ internal class CopyFromNamespaceOperationResultTest {
             CopyFromNamespaceOperationResult.Error.builder()
                 .error(
                     OperationError.builder()
-                        .detail(OperationError.Detail.builder().error("error").build())
+                        .detail(
+                            OperationError.Detail.builder()
+                                .error("error")
+                                .helpUrl("help_url")
+                                .build()
+                        )
                         .statusCode(0L)
                         .build()
                 )
@@ -133,7 +138,12 @@ internal class CopyFromNamespaceOperationResultTest {
                 CopyFromNamespaceOperationResult.Error.builder()
                     .error(
                         OperationError.builder()
-                            .detail(OperationError.Detail.builder().error("error").build())
+                            .detail(
+                                OperationError.Detail.builder()
+                                    .error("error")
+                                    .helpUrl("help_url")
+                                    .build()
+                            )
                             .statusCode(0L)
                             .build()
                     )
