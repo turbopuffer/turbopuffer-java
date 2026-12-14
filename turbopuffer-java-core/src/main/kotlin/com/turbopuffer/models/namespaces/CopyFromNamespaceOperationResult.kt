@@ -38,16 +38,20 @@ private constructor(
     private val _json: JsonValue? = null,
 ) {
 
+    /** The copy succeeded. */
     fun success(): Optional<Success> = Optional.ofNullable(success)
 
+    /** The copy failed. */
     fun error(): Optional<Error> = Optional.ofNullable(error)
 
     fun isSuccess(): Boolean = success != null
 
     fun isError(): Boolean = error != null
 
+    /** The copy succeeded. */
     fun asSuccess(): Success = success.getOrThrow("success")
 
+    /** The copy failed. */
     fun asError(): Error = error.getOrThrow("error")
 
     fun _json(): Optional<JsonValue> = Optional.ofNullable(_json)
@@ -164,9 +168,11 @@ private constructor(
 
     companion object {
 
+        /** The copy succeeded. */
         @JvmStatic
         fun ofSuccess(success: Success) = CopyFromNamespaceOperationResult(success = success)
 
+        /** The copy failed. */
         @JvmStatic fun ofError(error: Error) = CopyFromNamespaceOperationResult(error = error)
     }
 
@@ -176,8 +182,10 @@ private constructor(
      */
     interface Visitor<out T> {
 
+        /** The copy succeeded. */
         fun visitSuccess(success: Success): T
 
+        /** The copy failed. */
         fun visitError(error: Error): T
 
         /**
@@ -244,6 +252,7 @@ private constructor(
         }
     }
 
+    /** The copy succeeded. */
     class Success
     @JsonCreator(mode = JsonCreator.Mode.DISABLED)
     private constructor(
@@ -412,6 +421,7 @@ private constructor(
             "Success{success=$success, additionalProperties=$additionalProperties}"
     }
 
+    /** The copy failed. */
     class Error
     @JsonCreator(mode = JsonCreator.Mode.DISABLED)
     private constructor(
