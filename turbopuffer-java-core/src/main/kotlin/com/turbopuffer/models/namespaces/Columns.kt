@@ -57,7 +57,7 @@ private constructor(
     fun id(): List<Id> = id.getRequired("id")
 
     /**
-     * The vector embeddings of the documents.
+     * The vector embeddings of the documents, one per document.
      *
      * @throws TurbopufferInvalidDataException if the JSON field has an unexpected type (e.g. if the
      *   server responded with an unexpected value).
@@ -144,7 +144,7 @@ private constructor(
         /** Alias for calling [addId] with `Id.ofInteger(integer)`. */
         fun addId(integer: Long) = addId(Id.ofInteger(integer))
 
-        /** The vector embeddings of the documents. */
+        /** The vector embeddings of the documents, one per document. */
         fun vector(vector: Vector) = vector(JsonField.of(vector))
 
         /**
@@ -238,7 +238,7 @@ private constructor(
         (id.asKnown().getOrNull()?.sumOf { it.validity().toInt() } ?: 0) +
             (vector.asKnown().getOrNull()?.validity() ?: 0)
 
-    /** The vector embeddings of the documents. */
+    /** The vector embeddings of the documents, one per document. */
     @JsonDeserialize(using = Vector.Deserializer::class)
     @JsonSerialize(using = Vector.Serializer::class)
     class Vector

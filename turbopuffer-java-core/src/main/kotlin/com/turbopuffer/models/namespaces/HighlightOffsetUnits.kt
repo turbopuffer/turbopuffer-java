@@ -22,10 +22,13 @@ class HighlightOffsetUnits @JsonCreator private constructor(private val value: J
 
     companion object {
 
+        /** Offsets in UTF-8 bytes. Matches strings in Rust and Go. */
         @JvmField val UTF_8 = of("utf-8")
 
+        /** Offsets in UTF-16 code units. Matches strings in JavaScript and Java. */
         @JvmField val UTF_16 = of("utf-16")
 
+        /** Offsets in Unicode code points. Matches strings in Python. */
         @JvmField val CODEPOINTS = of("codepoints")
 
         @JvmStatic fun of(value: String) = HighlightOffsetUnits(JsonField.of(value))
@@ -33,8 +36,11 @@ class HighlightOffsetUnits @JsonCreator private constructor(private val value: J
 
     /** An enum containing [HighlightOffsetUnits]'s known values. */
     enum class Known {
+        /** Offsets in UTF-8 bytes. Matches strings in Rust and Go. */
         UTF_8,
+        /** Offsets in UTF-16 code units. Matches strings in JavaScript and Java. */
         UTF_16,
+        /** Offsets in Unicode code points. Matches strings in Python. */
         CODEPOINTS,
     }
 
@@ -48,8 +54,11 @@ class HighlightOffsetUnits @JsonCreator private constructor(private val value: J
      * - It was constructed with an arbitrary value using the [of] method.
      */
     enum class Value {
+        /** Offsets in UTF-8 bytes. Matches strings in Rust and Go. */
         UTF_8,
+        /** Offsets in UTF-16 code units. Matches strings in JavaScript and Java. */
         UTF_16,
+        /** Offsets in Unicode code points. Matches strings in Python. */
         CODEPOINTS,
         /**
          * An enum member indicating that [HighlightOffsetUnits] was instantiated with an unknown

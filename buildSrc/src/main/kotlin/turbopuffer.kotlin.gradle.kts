@@ -34,6 +34,11 @@ tasks.withType<Test>().configureEach {
     systemProperty("junit.jupiter.execution.parallel.enabled", true)
     systemProperty("junit.jupiter.execution.parallel.mode.default", "concurrent")
 
+    // Mockito attaches its byte-buddy agent at runtime, and JDK 21+ prints a warning about that
+    // to `System.err`. Tests that capture stderr can pick it up and fail, so allow the dynamic
+    // agent explicitly.
+    jvmArgs("-XX:+EnableDynamicAgentLoading")
+
     // `SKIP_MOCK_TESTS` affects which tests run so it must be added as input for proper cache invalidation.
     inputs.property("skipMockTests", System.getenv("SKIP_MOCK_TESTS")).optional(true)
 }
