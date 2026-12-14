@@ -22,7 +22,8 @@ import kotlin.jvm.optionals.getOrNull
 
 /**
  * Start copying all documents from another namespace into this one. Returns an operation token
- * without waiting for the copy to finish. Use the token to poll for progress and the result.
+ * without waiting for the copy to finish. Use the token to poll for progress and the result or to
+ * request cancellation.
  */
 class NamespaceStartCopyFromParams
 private constructor(
