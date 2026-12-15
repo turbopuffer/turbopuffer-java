@@ -61,10 +61,8 @@ TurbopufferClient client = TurbopufferOkHttpClient.builder()
 NamespaceWriteParams params = NamespaceWriteParams.builder()
     .distanceMetric(DistanceMetric.COSINE_DISTANCE)
     .addUpsertRow(Row.builder()
-        .id("2108ed60-6851-49a0-9016-8325434f3845")
-        .vectorOfNumber(List.of(
-          0.1, 0.2
-        ))
+        .put("id", "2108ed60-6851-49a0-9016-8325434f3845")
+        .vector(new float[]{0.1f, 0.2f})
         .build())
     .build();
 
@@ -212,7 +210,6 @@ import com.turbopuffer.models.namespaces.DistanceMetric;
 import com.turbopuffer.models.namespaces.NamespaceWriteParams;
 import com.turbopuffer.models.namespaces.NamespaceWriteResponse;
 import com.turbopuffer.models.namespaces.Row;
-import java.util.List;
 import java.util.concurrent.CompletableFuture;
 
 TurbopufferClient client = TurbopufferOkHttpClient.builder()
@@ -225,10 +222,8 @@ TurbopufferClient client = TurbopufferOkHttpClient.builder()
 NamespaceWriteParams params = NamespaceWriteParams.builder()
     .distanceMetric(DistanceMetric.COSINE_DISTANCE)
     .addUpsertRow(Row.builder()
-        .id("2108ed60-6851-49a0-9016-8325434f3845")
-        .vectorOfNumber(List.of(
-          0.1, 0.2
-        ))
+        .put("id", "2108ed60-6851-49a0-9016-8325434f3845")
+        .vector(new float[]{0.1f, 0.2f})
         .build())
     .build();
 CompletableFuture<NamespaceWriteResponse> response = client.async().namespace("ns").write(params);
@@ -243,7 +238,6 @@ import com.turbopuffer.models.namespaces.DistanceMetric;
 import com.turbopuffer.models.namespaces.NamespaceWriteParams;
 import com.turbopuffer.models.namespaces.NamespaceWriteResponse;
 import com.turbopuffer.models.namespaces.Row;
-import java.util.List;
 import java.util.concurrent.CompletableFuture;
 
 TurbopufferClientAsync client = TurbopufferOkHttpClientAsync.builder()
@@ -256,10 +250,8 @@ TurbopufferClientAsync client = TurbopufferOkHttpClientAsync.builder()
 NamespaceWriteParams params = NamespaceWriteParams.builder()
     .distanceMetric(DistanceMetric.COSINE_DISTANCE)
     .addUpsertRow(Row.builder()
-        .id("2108ed60-6851-49a0-9016-8325434f3845")
-        .vectorOfNumber(List.of(
-          0.1, 0.2
-        ))
+        .put("id", "2108ed60-6851-49a0-9016-8325434f3845")
+        .vector(new float[]{0.1f, 0.2f})
         .build())
     .build();
 CompletableFuture<NamespaceWriteResponse> response = client.namespace("ns").write(params);
@@ -695,15 +687,12 @@ To set a documented parameter or property to an undocumented or not yet supporte
 import com.turbopuffer.core.JsonValue;
 import com.turbopuffer.models.namespaces.NamespaceWriteParams;
 import com.turbopuffer.models.namespaces.Row;
-import java.util.List;
 
 NamespaceWriteParams params = NamespaceWriteParams.builder()
     .distanceMetric(JsonValue.from(42))
     .addUpsertRow(Row.builder()
-        .id("2108ed60-6851-49a0-9016-8325434f3845")
-        .vectorOfNumber(List.of(
-          0.1, 0.2
-        ))
+        .put("id", "2108ed60-6851-49a0-9016-8325434f3845")
+        .vector(new float[]{0.1f, 0.2f})
         .build())
     .build();
 ```
