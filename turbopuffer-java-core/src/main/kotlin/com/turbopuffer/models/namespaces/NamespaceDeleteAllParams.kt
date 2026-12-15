@@ -11,7 +11,10 @@ import java.util.Objects
 import java.util.Optional
 import kotlin.jvm.optionals.getOrNull
 
-/** Delete namespace. */
+/**
+ * Delete a namespace and all of its documents. This can't be undone. See
+ * https://turbopuffer.com/docs/delete-namespace.
+ */
 class NamespaceDeleteAllParams
 private constructor(
     private val namespace: String?,

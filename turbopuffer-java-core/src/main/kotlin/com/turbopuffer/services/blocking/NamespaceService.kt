@@ -57,7 +57,10 @@ interface NamespaceService {
     /** Returns the ID of the namespace. */
     fun id(): String
 
-    /** Creates an instant, copy-on-write clone of a namespace. */
+    /**
+     * Create an instant, copy-on-write clone of a namespace. See
+     * https://turbopuffer.com/docs/branching.
+     */
     fun branchFrom(params: NamespaceBranchFromParams): NamespaceBranchFromResponse =
         branchFrom(params, RequestOptions.none())
 
@@ -67,7 +70,10 @@ interface NamespaceService {
         requestOptions: RequestOptions = RequestOptions.none(),
     ): NamespaceBranchFromResponse
 
-    /** Copy all documents from another namespace into this one. */
+    /**
+     * Copy all documents from another namespace into this one. See
+     * https://turbopuffer.com/docs/write#param-copy_from_namespace.
+     */
     fun copyFrom(params: NamespaceCopyFromParams): NamespaceCopyFromResponse =
         copyFrom(params, RequestOptions.none())
 
@@ -77,7 +83,10 @@ interface NamespaceService {
         requestOptions: RequestOptions = RequestOptions.none(),
     ): NamespaceCopyFromResponse
 
-    /** Delete namespace. */
+    /**
+     * Delete a namespace and all of its documents. This can't be undone. See
+     * https://turbopuffer.com/docs/delete-namespace.
+     */
     fun deleteAll(): NamespaceDeleteAllResponse = deleteAll(NamespaceDeleteAllParams.none())
 
     /** @see deleteAll */
@@ -114,7 +123,10 @@ interface NamespaceService {
     fun explainQuery(requestOptions: RequestOptions): NamespaceExplainQueryResponse =
         explainQuery(NamespaceExplainQueryParams.none(), requestOptions)
 
-    /** Signal turbopuffer to prepare for low-latency requests. */
+    /**
+     * Signal turbopuffer to prepare for low-latency requests. See
+     * https://turbopuffer.com/docs/warm-cache.
+     */
     fun hintCacheWarm(): NamespaceHintCacheWarmResponse =
         hintCacheWarm(NamespaceHintCacheWarmParams.none())
 
@@ -156,7 +168,7 @@ interface NamespaceService {
     fun listOperations(requestOptions: RequestOptions): NamespaceListOperationsPage =
         listOperations(NamespaceListOperationsParams.none(), requestOptions)
 
-    /** Get metadata about a namespace. */
+    /** Get metadata about a namespace. See https://turbopuffer.com/docs/metadata. */
     fun metadata(): NamespaceMetadata = metadata(NamespaceMetadataParams.none())
 
     /** @see metadata */
@@ -174,7 +186,11 @@ interface NamespaceService {
     fun metadata(requestOptions: RequestOptions): NamespaceMetadata =
         metadata(NamespaceMetadataParams.none(), requestOptions)
 
-    /** Issue multiple concurrent queries filter or search documents. */
+    /**
+     * Run multiple queries against a namespace concurrently, such as for a hybrid search. Returns
+     * each query's results separately, or a single combined list when `rerank_by` is set. See
+     * https://turbopuffer.com/docs/query#multi-queries.
+     */
     fun multiQuery(params: NamespaceMultiQueryParams): NamespaceMultiQueryResponse =
         multiQuery(params, RequestOptions.none())
 
@@ -184,7 +200,10 @@ interface NamespaceService {
         requestOptions: RequestOptions = RequestOptions.none(),
     ): NamespaceMultiQueryResponse
 
-    /** Retrieve the current status of a copy operation. */
+    /**
+     * Retrieve the current status of a copy operation. See
+     * https://turbopuffer.com/docs/api-overview#asynchronous-requests.
+     */
     fun pollCopyFrom(token: String): CopyFromNamespaceOperation =
         pollCopyFrom(token, NamespacePollCopyFromParams.none())
 
@@ -216,7 +235,10 @@ interface NamespaceService {
     fun pollCopyFrom(token: String, requestOptions: RequestOptions): CopyFromNamespaceOperation =
         pollCopyFrom(token, NamespacePollCopyFromParams.none(), requestOptions)
 
-    /** Query, filter, full-text search and vector search documents. */
+    /**
+     * Query, filter, full-text search and vector search documents. See
+     * https://turbopuffer.com/docs/query.
+     */
     fun query(): NamespaceQueryResponse = query(NamespaceQueryParams.none())
 
     /** @see query */
@@ -233,7 +255,11 @@ interface NamespaceService {
     fun query(requestOptions: RequestOptions): NamespaceQueryResponse =
         query(NamespaceQueryParams.none(), requestOptions)
 
-    /** Evaluate recall. */
+    /**
+     * Evaluate recall. Runs a sample of approximate nearest neighbor (ANN) searches alongside
+     * exhaustive searches for the same query vectors, and reports how many of the true nearest
+     * neighbors the ANN searches found. See https://turbopuffer.com/docs/recall.
+     */
     fun recall(): NamespaceRecallResponse = recall(NamespaceRecallParams.none())
 
     /** @see recall */
@@ -251,7 +277,7 @@ interface NamespaceService {
     fun recall(requestOptions: RequestOptions): NamespaceRecallResponse =
         recall(NamespaceRecallParams.none(), requestOptions)
 
-    /** Get namespace schema. */
+    /** Get namespace schema. See https://turbopuffer.com/docs/schema. */
     fun schema(): NamespaceSchemaResponse = schema(NamespaceSchemaParams.none())
 
     /** @see schema */
@@ -272,6 +298,7 @@ interface NamespaceService {
     /**
      * Start copying all documents from another namespace into this one. Returns an operation token
      * without waiting for the copy to finish. Use the token to poll for progress and the result.
+     * See https://turbopuffer.com/docs/api-overview#asynchronous-requests.
      */
     fun startCopyFrom(params: NamespaceStartCopyFromParams): NamespaceStartCopyFromResponse =
         startCopyFrom(params, RequestOptions.none())
@@ -282,7 +309,10 @@ interface NamespaceService {
         requestOptions: RequestOptions = RequestOptions.none(),
     ): NamespaceStartCopyFromResponse
 
-    /** Update metadata configuration for a namespace. */
+    /**
+     * Update metadata configuration for a namespace. See
+     * https://turbopuffer.com/docs/metadata#change-metadata.
+     */
     fun updateMetadata(): NamespaceMetadata = updateMetadata(NamespaceUpdateMetadataParams.none())
 
     /** @see updateMetadata */
@@ -316,7 +346,7 @@ interface NamespaceService {
     fun updateMetadata(requestOptions: RequestOptions): NamespaceMetadata =
         updateMetadata(NamespaceUpdateMetadataParams.none(), requestOptions)
 
-    /** Update namespace schema. */
+    /** Update namespace schema. See https://turbopuffer.com/docs/schema#change-the-schema. */
     fun updateSchema(): NamespaceUpdateSchemaResponse =
         updateSchema(NamespaceUpdateSchemaParams.none())
 
@@ -347,7 +377,7 @@ interface NamespaceService {
     fun updateSchema(requestOptions: RequestOptions): NamespaceUpdateSchemaResponse =
         updateSchema(NamespaceUpdateSchemaParams.none(), requestOptions)
 
-    /** Create, update, or delete documents. */
+    /** Create, update, or delete documents. See https://turbopuffer.com/docs/write. */
     fun write(): NamespaceWriteResponse = write(NamespaceWriteParams.none())
 
     /** @see write */
