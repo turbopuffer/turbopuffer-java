@@ -140,7 +140,7 @@ internal constructor(@JvmSynthetic internal val okHttpClient: okhttp3.OkHttpClie
          *
          * If this is set, then [keepAliveDuration] must also be set.
          *
-         * If unset, then OkHttp's default is used.
+         * If unset, then up to 64 idle connections are kept for 5 minutes.
          */
         fun maxIdleConnections(maxIdleConnections: Int?) = apply {
             this.maxIdleConnections = maxIdleConnections
@@ -151,7 +151,7 @@ internal constructor(@JvmSynthetic internal val okHttpClient: okhttp3.OkHttpClie
          *
          * If this is set, then [maxIdleConnections] must also be set.
          *
-         * If unset, then OkHttp's default is used.
+         * If unset, then up to 64 idle connections are kept for 5 minutes.
          */
         fun keepAliveDuration(keepAliveDuration: Duration?) = apply {
             this.keepAliveDuration = keepAliveDuration
@@ -214,6 +214,13 @@ internal constructor(@JvmSynthetic internal val okHttpClient: okhttp3.OkHttpClie
                             check((maxIdleConnections != null) == (keepAliveDuration != null)) {
                                 "Both or none of `maxIdleConnections` and `keepAliveDuration` must be set, but only one was set"
                             }
+                            // OkHttp's default pool keeps only 5 idle connections, far fewer than
+                            // the
+                            // 64 requests its dispatcher runs at once, so after a burst of
+                            // concurrent
+                            // requests most connections are closed and the next burst pays for new
+                            // TCP and TLS handshakes. Keep as many idle as can be in flight.
+                            connectionPool(ConnectionPool(64, 5, TimeUnit.MINUTES))
                         }
 
                         val sslSocketFactory = sslSocketFactory
