@@ -26,7 +26,7 @@ import kotlin.jvm.optionals.getOrNull
  * (see [Dtype]), so decode with the dtype of the vector attribute:
  * ```java
  * NamespaceQueryResponse response = ns.query(NamespaceQueryParams.builder()
- *     .rankBy(RankBy.vector("vector", List.of(0.1f, 0.2f)))
+ *     .rankBy(RankBy.ann("vector", List.of(0.1f, 0.2f)))
  *     .topK(10)
  *     .includeAttributes("vector")
  *     .vectorEncoding(VectorEncoding.BASE64)

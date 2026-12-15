@@ -68,12 +68,12 @@ NamespaceWriteParams params = NamespaceWriteParams.builder()
         .build())
     .build();
 
-var ns = tpuf.namespace("example");
+var ns = client.namespace("example");
 
 // Query nearest neighbors with filter.
 var queryResult = ns.query(
     NamespaceQueryParams.builder()
-    .rankBy(RankBy.vector("vector", List.of(0.1f, 0.2f)))
+    .rankBy(RankBy.ann("vector", List.of(0.1f, 0.2f)))
     .topK(10)
     .filters(Filter.and(Filter.eq("name", "foo"), Filter.eq("public", 1)))
     .includeAttributes("name")
@@ -112,7 +112,7 @@ ns.write(NamespaceWriteParams.builder()
     .build());
 
 var result = ns.query(NamespaceQueryParams.builder()
-    .rankBy(RankBy.vector("vector", List.of(0.1f, 0.2f)))
+    .rankBy(RankBy.ann("vector", List.of(0.1f, 0.2f)))
     .topK(10)
     .includeAttributes("vector")
     .vectorEncoding(VectorEncoding.BASE64)
