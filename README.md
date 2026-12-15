@@ -572,7 +572,7 @@ TurbopufferClient client = TurbopufferOkHttpClient.builder()
     .build();
 ```
 
-If both options are unset, OkHttp's default connection pool settings are used.
+If both options are unset, the pool keeps up to 64 idle connections for 5 minutes.
 
 ### Compression
 
