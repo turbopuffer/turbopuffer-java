@@ -14,7 +14,7 @@ import java.util.concurrent.TimeUnit
 internal class PhantomReachableExecutorService(private val executorService: ExecutorService) :
     ExecutorService {
     init {
-        closeWhenPhantomReachable(this) { executorService.shutdown() }
+        closeWhenPhantomReachable(this, executorService::shutdown)
     }
 
     override fun execute(command: Runnable) = executorService.execute(command)
