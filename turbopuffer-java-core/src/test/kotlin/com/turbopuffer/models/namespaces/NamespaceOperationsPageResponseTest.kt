@@ -22,6 +22,7 @@ internal class NamespaceOperationsPageResponseTest {
                         .status(OperationSummary.Status.RUNNING)
                         .type("type")
                         .finishTime(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
+                        .progress("progress")
                         .build()
                 )
                 .build()
@@ -35,6 +36,7 @@ internal class NamespaceOperationsPageResponseTest {
                     .status(OperationSummary.Status.RUNNING)
                     .type("type")
                     .finishTime(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
+                    .progress("progress")
                     .build()
             )
     }
@@ -52,6 +54,7 @@ internal class NamespaceOperationsPageResponseTest {
                         .status(OperationSummary.Status.RUNNING)
                         .type("type")
                         .finishTime(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
+                        .progress("progress")
                         .build()
                 )
                 .build()

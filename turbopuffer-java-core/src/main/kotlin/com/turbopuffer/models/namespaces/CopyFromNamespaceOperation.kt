@@ -248,20 +248,32 @@ private constructor(
     class Running
     @JsonCreator(mode = JsonCreator.Mode.DISABLED)
     private constructor(
+        private val token: JsonField<String>,
         private val startTime: JsonField<OffsetDateTime>,
         private val status: JsonValue,
+        private val type: JsonField<String>,
         private val progress: JsonField<String>,
         private val additionalProperties: MutableMap<String, JsonValue>,
     ) {
 
         @JsonCreator
         private constructor(
+            @JsonProperty("token") @ExcludeMissing token: JsonField<String> = JsonMissing.of(),
             @JsonProperty("start_time")
             @ExcludeMissing
             startTime: JsonField<OffsetDateTime> = JsonMissing.of(),
             @JsonProperty("status") @ExcludeMissing status: JsonValue = JsonMissing.of(),
+            @JsonProperty("type") @ExcludeMissing type: JsonField<String> = JsonMissing.of(),
             @JsonProperty("progress") @ExcludeMissing progress: JsonField<String> = JsonMissing.of(),
-        ) : this(startTime, status, progress, mutableMapOf())
+        ) : this(token, startTime, status, type, progress, mutableMapOf())
+
+        /**
+         * The token to use when polling the operation.
+         *
+         * @throws TurbopufferInvalidDataException if the JSON field has an unexpected type or is
+         *   unexpectedly missing or null (e.g. if the server responded with an unexpected value).
+         */
+        fun token(): String = token.getRequired("token")
 
         /**
          * The time at which the operation started.
@@ -283,6 +295,14 @@ private constructor(
         @JsonProperty("status") @ExcludeMissing fun _status(): JsonValue = status
 
         /**
+         * The kind of operation identified by the token.
+         *
+         * @throws TurbopufferInvalidDataException if the JSON field has an unexpected type or is
+         *   unexpectedly missing or null (e.g. if the server responded with an unexpected value).
+         */
+        fun type(): String = type.getRequired("type")
+
+        /**
          * A freeform description of the operation's progress. May be absent, and its format may
          * change.
          *
@@ -292,6 +312,13 @@ private constructor(
         fun progress(): Optional<String> = progress.getOptional("progress")
 
         /**
+         * Returns the raw JSON value of [token].
+         *
+         * Unlike [token], this method doesn't throw if the JSON field has an unexpected type.
+         */
+        @JsonProperty("token") @ExcludeMissing fun _token(): JsonField<String> = token
+
+        /**
          * Returns the raw JSON value of [startTime].
          *
          * Unlike [startTime], this method doesn't throw if the JSON field has an unexpected type.
@@ -299,6 +326,13 @@ private constructor(
         @JsonProperty("start_time")
         @ExcludeMissing
         fun _startTime(): JsonField<OffsetDateTime> = startTime
+
+        /**
+         * Returns the raw JSON value of [type].
+         *
+         * Unlike [type], this method doesn't throw if the JSON field has an unexpected type.
+         */
+        @JsonProperty("type") @ExcludeMissing fun _type(): JsonField<String> = type
 
         /**
          * Returns the raw JSON value of [progress].
@@ -326,7 +360,9 @@ private constructor(
              *
              * The following fields are required:
              * ```java
+             * .token()
              * .startTime()
+             * .type()
              * ```
              */
             @JvmStatic fun builder() = Builder()
@@ -335,18 +371,34 @@ private constructor(
         /** A builder for [Running]. */
         class Builder internal constructor() {
 
+            private var token: JsonField<String>? = null
             private var startTime: JsonField<OffsetDateTime>? = null
             private var status: JsonValue = JsonValue.from("running")
+            private var type: JsonField<String>? = null
             private var progress: JsonField<String> = JsonMissing.of()
             private var additionalProperties: MutableMap<String, JsonValue> = mutableMapOf()
 
             @JvmSynthetic
             internal fun from(running: Running) = apply {
+                token = running.token
                 startTime = running.startTime
                 status = running.status
+                type = running.type
                 progress = running.progress
                 additionalProperties = running.additionalProperties.toMutableMap()
             }
+
+            /** The token to use when polling the operation. */
+            fun token(token: String) = token(JsonField.of(token))
+
+            /**
+             * Sets [Builder.token] to an arbitrary JSON value.
+             *
+             * You should usually call [Builder.token] with a well-typed [String] value instead.
+             * This method is primarily for setting the field to an undocumented or not yet
+             * supported value.
+             */
+            fun token(token: JsonField<String>) = apply { this.token = token }
 
             /** The time at which the operation started. */
             fun startTime(startTime: OffsetDateTime) = startTime(JsonField.of(startTime))
@@ -375,6 +427,18 @@ private constructor(
              * supported value.
              */
             fun status(status: JsonValue) = apply { this.status = status }
+
+            /** The kind of operation identified by the token. */
+            fun type(type: String) = type(JsonField.of(type))
+
+            /**
+             * Sets [Builder.type] to an arbitrary JSON value.
+             *
+             * You should usually call [Builder.type] with a well-typed [String] value instead. This
+             * method is primarily for setting the field to an undocumented or not yet supported
+             * value.
+             */
+            fun type(type: JsonField<String>) = apply { this.type = type }
 
             /**
              * A freeform description of the operation's progress. May be absent, and its format may
@@ -417,15 +481,19 @@ private constructor(
              *
              * The following fields are required:
              * ```java
+             * .token()
              * .startTime()
+             * .type()
              * ```
              *
              * @throws IllegalStateException if any required field is unset.
              */
             fun build(): Running =
                 Running(
+                    checkRequired("token", token),
                     checkRequired("startTime", startTime),
                     status,
+                    checkRequired("type", type),
                     progress,
                     additionalProperties.toMutableMap(),
                 )
@@ -447,12 +515,14 @@ private constructor(
                 return@apply
             }
 
+            token()
             startTime()
             _status().let {
                 if (it != JsonValue.from("running")) {
                     throw TurbopufferInvalidDataException("'status' is invalid, received $it")
                 }
             }
+            type()
             progress()
             validated = true
         }
@@ -473,8 +543,10 @@ private constructor(
          */
         @JvmSynthetic
         internal fun validity(): Int =
-            (if (startTime.asKnown().isPresent) 1 else 0) +
+            (if (token.asKnown().isPresent) 1 else 0) +
+                (if (startTime.asKnown().isPresent) 1 else 0) +
                 status.let { if (it == JsonValue.from("running")) 1 else 0 } +
+                (if (type.asKnown().isPresent) 1 else 0) +
                 (if (progress.asKnown().isPresent) 1 else 0)
 
         override fun equals(other: Any?): Boolean {
@@ -483,35 +555,40 @@ private constructor(
             }
 
             return other is Running &&
+                token == other.token &&
                 startTime == other.startTime &&
                 status == other.status &&
+                type == other.type &&
                 progress == other.progress &&
                 additionalProperties == other.additionalProperties
         }
 
         private val hashCode: Int by lazy {
-            Objects.hash(startTime, status, progress, additionalProperties)
+            Objects.hash(token, startTime, status, type, progress, additionalProperties)
         }
 
         override fun hashCode(): Int = hashCode
 
         override fun toString() =
-            "Running{startTime=$startTime, status=$status, progress=$progress, additionalProperties=$additionalProperties}"
+            "Running{token=$token, startTime=$startTime, status=$status, type=$type, progress=$progress, additionalProperties=$additionalProperties}"
     }
 
     /** The copy has finished, successfully or not. */
     class Finished
     @JsonCreator(mode = JsonCreator.Mode.DISABLED)
     private constructor(
+        private val token: JsonField<String>,
         private val finishTime: JsonField<OffsetDateTime>,
         private val result: JsonField<CopyFromNamespaceOperationResult>,
         private val startTime: JsonField<OffsetDateTime>,
         private val status: JsonValue,
+        private val type: JsonField<String>,
         private val additionalProperties: MutableMap<String, JsonValue>,
     ) {
 
         @JsonCreator
         private constructor(
+            @JsonProperty("token") @ExcludeMissing token: JsonField<String> = JsonMissing.of(),
             @JsonProperty("finish_time")
             @ExcludeMissing
             finishTime: JsonField<OffsetDateTime> = JsonMissing.of(),
@@ -522,7 +599,16 @@ private constructor(
             @ExcludeMissing
             startTime: JsonField<OffsetDateTime> = JsonMissing.of(),
             @JsonProperty("status") @ExcludeMissing status: JsonValue = JsonMissing.of(),
-        ) : this(finishTime, result, startTime, status, mutableMapOf())
+            @JsonProperty("type") @ExcludeMissing type: JsonField<String> = JsonMissing.of(),
+        ) : this(token, finishTime, result, startTime, status, type, mutableMapOf())
+
+        /**
+         * The token to use when polling the operation.
+         *
+         * @throws TurbopufferInvalidDataException if the JSON field has an unexpected type or is
+         *   unexpectedly missing or null (e.g. if the server responded with an unexpected value).
+         */
+        fun token(): String = token.getRequired("token")
 
         /**
          * The time at which the operation finished.
@@ -560,6 +646,21 @@ private constructor(
         @JsonProperty("status") @ExcludeMissing fun _status(): JsonValue = status
 
         /**
+         * The kind of operation identified by the token.
+         *
+         * @throws TurbopufferInvalidDataException if the JSON field has an unexpected type or is
+         *   unexpectedly missing or null (e.g. if the server responded with an unexpected value).
+         */
+        fun type(): String = type.getRequired("type")
+
+        /**
+         * Returns the raw JSON value of [token].
+         *
+         * Unlike [token], this method doesn't throw if the JSON field has an unexpected type.
+         */
+        @JsonProperty("token") @ExcludeMissing fun _token(): JsonField<String> = token
+
+        /**
          * Returns the raw JSON value of [finishTime].
          *
          * Unlike [finishTime], this method doesn't throw if the JSON field has an unexpected type.
@@ -586,6 +687,13 @@ private constructor(
         @ExcludeMissing
         fun _startTime(): JsonField<OffsetDateTime> = startTime
 
+        /**
+         * Returns the raw JSON value of [type].
+         *
+         * Unlike [type], this method doesn't throw if the JSON field has an unexpected type.
+         */
+        @JsonProperty("type") @ExcludeMissing fun _type(): JsonField<String> = type
+
         @JsonAnySetter
         private fun putAdditionalProperty(key: String, value: JsonValue) {
             additionalProperties.put(key, value)
@@ -605,9 +713,11 @@ private constructor(
              *
              * The following fields are required:
              * ```java
+             * .token()
              * .finishTime()
              * .result()
              * .startTime()
+             * .type()
              * ```
              */
             @JvmStatic fun builder() = Builder()
@@ -616,20 +726,36 @@ private constructor(
         /** A builder for [Finished]. */
         class Builder internal constructor() {
 
+            private var token: JsonField<String>? = null
             private var finishTime: JsonField<OffsetDateTime>? = null
             private var result: JsonField<CopyFromNamespaceOperationResult>? = null
             private var startTime: JsonField<OffsetDateTime>? = null
             private var status: JsonValue = JsonValue.from("finished")
+            private var type: JsonField<String>? = null
             private var additionalProperties: MutableMap<String, JsonValue> = mutableMapOf()
 
             @JvmSynthetic
             internal fun from(finished: Finished) = apply {
+                token = finished.token
                 finishTime = finished.finishTime
                 result = finished.result
                 startTime = finished.startTime
                 status = finished.status
+                type = finished.type
                 additionalProperties = finished.additionalProperties.toMutableMap()
             }
+
+            /** The token to use when polling the operation. */
+            fun token(token: String) = token(JsonField.of(token))
+
+            /**
+             * Sets [Builder.token] to an arbitrary JSON value.
+             *
+             * You should usually call [Builder.token] with a well-typed [String] value instead.
+             * This method is primarily for setting the field to an undocumented or not yet
+             * supported value.
+             */
+            fun token(token: JsonField<String>) = apply { this.token = token }
 
             /** The time at which the operation finished. */
             fun finishTime(finishTime: OffsetDateTime) = finishTime(JsonField.of(finishTime))
@@ -700,6 +826,18 @@ private constructor(
              */
             fun status(status: JsonValue) = apply { this.status = status }
 
+            /** The kind of operation identified by the token. */
+            fun type(type: String) = type(JsonField.of(type))
+
+            /**
+             * Sets [Builder.type] to an arbitrary JSON value.
+             *
+             * You should usually call [Builder.type] with a well-typed [String] value instead. This
+             * method is primarily for setting the field to an undocumented or not yet supported
+             * value.
+             */
+            fun type(type: JsonField<String>) = apply { this.type = type }
+
             fun additionalProperties(additionalProperties: Map<String, JsonValue>) = apply {
                 this.additionalProperties.clear()
                 putAllAdditionalProperties(additionalProperties)
@@ -726,19 +864,23 @@ private constructor(
              *
              * The following fields are required:
              * ```java
+             * .token()
              * .finishTime()
              * .result()
              * .startTime()
+             * .type()
              * ```
              *
              * @throws IllegalStateException if any required field is unset.
              */
             fun build(): Finished =
                 Finished(
+                    checkRequired("token", token),
                     checkRequired("finishTime", finishTime),
                     checkRequired("result", result),
                     checkRequired("startTime", startTime),
                     status,
+                    checkRequired("type", type),
                     additionalProperties.toMutableMap(),
                 )
         }
@@ -759,6 +901,7 @@ private constructor(
                 return@apply
             }
 
+            token()
             finishTime()
             result().validate()
             startTime()
@@ -767,6 +910,7 @@ private constructor(
                     throw TurbopufferInvalidDataException("'status' is invalid, received $it")
                 }
             }
+            type()
             validated = true
         }
 
@@ -786,10 +930,12 @@ private constructor(
          */
         @JvmSynthetic
         internal fun validity(): Int =
-            (if (finishTime.asKnown().isPresent) 1 else 0) +
+            (if (token.asKnown().isPresent) 1 else 0) +
+                (if (finishTime.asKnown().isPresent) 1 else 0) +
                 (result.asKnown().getOrNull()?.validity() ?: 0) +
                 (if (startTime.asKnown().isPresent) 1 else 0) +
-                status.let { if (it == JsonValue.from("finished")) 1 else 0 }
+                status.let { if (it == JsonValue.from("finished")) 1 else 0 } +
+                (if (type.asKnown().isPresent) 1 else 0)
 
         override fun equals(other: Any?): Boolean {
             if (this === other) {
@@ -797,20 +943,22 @@ private constructor(
             }
 
             return other is Finished &&
+                token == other.token &&
                 finishTime == other.finishTime &&
                 result == other.result &&
                 startTime == other.startTime &&
                 status == other.status &&
+                type == other.type &&
                 additionalProperties == other.additionalProperties
         }
 
         private val hashCode: Int by lazy {
-            Objects.hash(finishTime, result, startTime, status, additionalProperties)
+            Objects.hash(token, finishTime, result, startTime, status, type, additionalProperties)
         }
 
         override fun hashCode(): Int = hashCode
 
         override fun toString() =
-            "Finished{finishTime=$finishTime, result=$result, startTime=$startTime, status=$status, additionalProperties=$additionalProperties}"
+            "Finished{token=$token, finishTime=$finishTime, result=$result, startTime=$startTime, status=$status, type=$type, additionalProperties=$additionalProperties}"
     }
 }

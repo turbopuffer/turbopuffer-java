@@ -19,6 +19,7 @@ internal class OperationSummaryTest {
                 .status(OperationSummary.Status.RUNNING)
                 .type("type")
                 .finishTime(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
+                .progress("progress")
                 .build()
 
         assertThat(operationSummary.token()).isEqualTo("token")
@@ -28,6 +29,7 @@ internal class OperationSummaryTest {
         assertThat(operationSummary.type()).isEqualTo("type")
         assertThat(operationSummary.finishTime())
             .contains(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
+        assertThat(operationSummary.progress()).contains("progress")
     }
 
     @Test
@@ -40,6 +42,7 @@ internal class OperationSummaryTest {
                 .status(OperationSummary.Status.RUNNING)
                 .type("type")
                 .finishTime(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
+                .progress("progress")
                 .build()
 
         val roundtrippedOperationSummary =
