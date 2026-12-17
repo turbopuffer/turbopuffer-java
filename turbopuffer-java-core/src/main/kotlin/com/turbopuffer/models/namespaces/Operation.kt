@@ -1,0 +1,448 @@
+// File generated from our OpenAPI spec by Stainless.
+
+package com.turbopuffer.models.namespaces
+
+import com.fasterxml.jackson.annotation.JsonAnyGetter
+import com.fasterxml.jackson.annotation.JsonAnySetter
+import com.fasterxml.jackson.annotation.JsonCreator
+import com.fasterxml.jackson.annotation.JsonProperty
+import com.turbopuffer.core.ExcludeMissing
+import com.turbopuffer.core.JsonField
+import com.turbopuffer.core.JsonMissing
+import com.turbopuffer.core.JsonValue
+import com.turbopuffer.core.checkRequired
+import com.turbopuffer.errors.TurbopufferInvalidDataException
+import java.time.OffsetDateTime
+import java.util.Collections
+import java.util.Objects
+import java.util.Optional
+import kotlin.jvm.optionals.getOrNull
+
+/** The current status of an asynchronous operation and its result once finished. */
+class Operation
+@JsonCreator(mode = JsonCreator.Mode.DISABLED)
+private constructor(
+    private val token: JsonField<String>,
+    private val startTime: JsonField<OffsetDateTime>,
+    private val status: JsonField<OperationSummary.Status>,
+    private val type: JsonField<String>,
+    private val finishTime: JsonField<OffsetDateTime>,
+    private val progress: JsonField<String>,
+    private val result: JsonField<OperationResult>,
+    private val additionalProperties: MutableMap<String, JsonValue>,
+) {
+
+    @JsonCreator
+    private constructor(
+        @JsonProperty("token") @ExcludeMissing token: JsonField<String> = JsonMissing.of(),
+        @JsonProperty("start_time")
+        @ExcludeMissing
+        startTime: JsonField<OffsetDateTime> = JsonMissing.of(),
+        @JsonProperty("status")
+        @ExcludeMissing
+        status: JsonField<OperationSummary.Status> = JsonMissing.of(),
+        @JsonProperty("type") @ExcludeMissing type: JsonField<String> = JsonMissing.of(),
+        @JsonProperty("finish_time")
+        @ExcludeMissing
+        finishTime: JsonField<OffsetDateTime> = JsonMissing.of(),
+        @JsonProperty("progress") @ExcludeMissing progress: JsonField<String> = JsonMissing.of(),
+        @JsonProperty("result")
+        @ExcludeMissing
+        result: JsonField<OperationResult> = JsonMissing.of(),
+    ) : this(token, startTime, status, type, finishTime, progress, result, mutableMapOf())
+
+    fun toOperationSummary(): OperationSummary =
+        OperationSummary.builder()
+            .token(token)
+            .startTime(startTime)
+            .status(status)
+            .type(type)
+            .finishTime(finishTime)
+            .progress(progress)
+            .build()
+
+    /**
+     * The token to use when polling the operation.
+     *
+     * @throws TurbopufferInvalidDataException if the JSON field has an unexpected type or is
+     *   unexpectedly missing or null (e.g. if the server responded with an unexpected value).
+     */
+    fun token(): String = token.getRequired("token")
+
+    /**
+     * The time at which the operation started.
+     *
+     * @throws TurbopufferInvalidDataException if the JSON field has an unexpected type or is
+     *   unexpectedly missing or null (e.g. if the server responded with an unexpected value).
+     */
+    fun startTime(): OffsetDateTime = startTime.getRequired("start_time")
+
+    /**
+     * The last recorded status. Finished operations may have succeeded or failed.
+     *
+     * @throws TurbopufferInvalidDataException if the JSON field has an unexpected type or is
+     *   unexpectedly missing or null (e.g. if the server responded with an unexpected value).
+     */
+    fun status(): OperationSummary.Status = status.getRequired("status")
+
+    /**
+     * The kind of operation, such as copy_from_namespace or recall.
+     *
+     * @throws TurbopufferInvalidDataException if the JSON field has an unexpected type or is
+     *   unexpectedly missing or null (e.g. if the server responded with an unexpected value).
+     */
+    fun type(): String = type.getRequired("type")
+
+    /**
+     * The time at which the operation finished. Only present for finished operations.
+     *
+     * @throws TurbopufferInvalidDataException if the JSON field has an unexpected type (e.g. if the
+     *   server responded with an unexpected value).
+     */
+    fun finishTime(): Optional<OffsetDateTime> = finishTime.getOptional("finish_time")
+
+    /**
+     * A freeform description of the operation's progress. Only running operations may include this
+     * field, and its format may change.
+     *
+     * @throws TurbopufferInvalidDataException if the JSON field has an unexpected type (e.g. if the
+     *   server responded with an unexpected value).
+     */
+    fun progress(): Optional<String> = progress.getOptional("progress")
+
+    /**
+     * The result of the operation. Present only when the status is finished.
+     *
+     * @throws TurbopufferInvalidDataException if the JSON field has an unexpected type (e.g. if the
+     *   server responded with an unexpected value).
+     */
+    fun result(): Optional<OperationResult> = result.getOptional("result")
+
+    /**
+     * Returns the raw JSON value of [token].
+     *
+     * Unlike [token], this method doesn't throw if the JSON field has an unexpected type.
+     */
+    @JsonProperty("token") @ExcludeMissing fun _token(): JsonField<String> = token
+
+    /**
+     * Returns the raw JSON value of [startTime].
+     *
+     * Unlike [startTime], this method doesn't throw if the JSON field has an unexpected type.
+     */
+    @JsonProperty("start_time")
+    @ExcludeMissing
+    fun _startTime(): JsonField<OffsetDateTime> = startTime
+
+    /**
+     * Returns the raw JSON value of [status].
+     *
+     * Unlike [status], this method doesn't throw if the JSON field has an unexpected type.
+     */
+    @JsonProperty("status")
+    @ExcludeMissing
+    fun _status(): JsonField<OperationSummary.Status> = status
+
+    /**
+     * Returns the raw JSON value of [type].
+     *
+     * Unlike [type], this method doesn't throw if the JSON field has an unexpected type.
+     */
+    @JsonProperty("type") @ExcludeMissing fun _type(): JsonField<String> = type
+
+    /**
+     * Returns the raw JSON value of [finishTime].
+     *
+     * Unlike [finishTime], this method doesn't throw if the JSON field has an unexpected type.
+     */
+    @JsonProperty("finish_time")
+    @ExcludeMissing
+    fun _finishTime(): JsonField<OffsetDateTime> = finishTime
+
+    /**
+     * Returns the raw JSON value of [progress].
+     *
+     * Unlike [progress], this method doesn't throw if the JSON field has an unexpected type.
+     */
+    @JsonProperty("progress") @ExcludeMissing fun _progress(): JsonField<String> = progress
+
+    /**
+     * Returns the raw JSON value of [result].
+     *
+     * Unlike [result], this method doesn't throw if the JSON field has an unexpected type.
+     */
+    @JsonProperty("result") @ExcludeMissing fun _result(): JsonField<OperationResult> = result
+
+    @JsonAnySetter
+    private fun putAdditionalProperty(key: String, value: JsonValue) {
+        additionalProperties.put(key, value)
+    }
+
+    @JsonAnyGetter
+    @ExcludeMissing
+    fun _additionalProperties(): Map<String, JsonValue> =
+        Collections.unmodifiableMap(additionalProperties)
+
+    fun toBuilder() = Builder().from(this)
+
+    companion object {
+
+        /**
+         * Returns a mutable builder for constructing an instance of [Operation].
+         *
+         * The following fields are required:
+         * ```java
+         * .token()
+         * .startTime()
+         * .status()
+         * .type()
+         * ```
+         */
+        @JvmStatic fun builder() = Builder()
+    }
+
+    /** A builder for [Operation]. */
+    class Builder internal constructor() {
+
+        private var token: JsonField<String>? = null
+        private var startTime: JsonField<OffsetDateTime>? = null
+        private var status: JsonField<OperationSummary.Status>? = null
+        private var type: JsonField<String>? = null
+        private var finishTime: JsonField<OffsetDateTime> = JsonMissing.of()
+        private var progress: JsonField<String> = JsonMissing.of()
+        private var result: JsonField<OperationResult> = JsonMissing.of()
+        private var additionalProperties: MutableMap<String, JsonValue> = mutableMapOf()
+
+        @JvmSynthetic
+        internal fun from(operation: Operation) = apply {
+            token = operation.token
+            startTime = operation.startTime
+            status = operation.status
+            type = operation.type
+            finishTime = operation.finishTime
+            progress = operation.progress
+            result = operation.result
+            additionalProperties = operation.additionalProperties.toMutableMap()
+        }
+
+        /** The token to use when polling the operation. */
+        fun token(token: String) = token(JsonField.of(token))
+
+        /**
+         * Sets [Builder.token] to an arbitrary JSON value.
+         *
+         * You should usually call [Builder.token] with a well-typed [String] value instead. This
+         * method is primarily for setting the field to an undocumented or not yet supported value.
+         */
+        fun token(token: JsonField<String>) = apply { this.token = token }
+
+        /** The time at which the operation started. */
+        fun startTime(startTime: OffsetDateTime) = startTime(JsonField.of(startTime))
+
+        /**
+         * Sets [Builder.startTime] to an arbitrary JSON value.
+         *
+         * You should usually call [Builder.startTime] with a well-typed [OffsetDateTime] value
+         * instead. This method is primarily for setting the field to an undocumented or not yet
+         * supported value.
+         */
+        fun startTime(startTime: JsonField<OffsetDateTime>) = apply { this.startTime = startTime }
+
+        /** The last recorded status. Finished operations may have succeeded or failed. */
+        fun status(status: OperationSummary.Status) = status(JsonField.of(status))
+
+        /**
+         * Sets [Builder.status] to an arbitrary JSON value.
+         *
+         * You should usually call [Builder.status] with a well-typed [OperationSummary.Status]
+         * value instead. This method is primarily for setting the field to an undocumented or not
+         * yet supported value.
+         */
+        fun status(status: JsonField<OperationSummary.Status>) = apply { this.status = status }
+
+        /** The kind of operation, such as copy_from_namespace or recall. */
+        fun type(type: String) = type(JsonField.of(type))
+
+        /**
+         * Sets [Builder.type] to an arbitrary JSON value.
+         *
+         * You should usually call [Builder.type] with a well-typed [String] value instead. This
+         * method is primarily for setting the field to an undocumented or not yet supported value.
+         */
+        fun type(type: JsonField<String>) = apply { this.type = type }
+
+        /** The time at which the operation finished. Only present for finished operations. */
+        fun finishTime(finishTime: OffsetDateTime) = finishTime(JsonField.of(finishTime))
+
+        /**
+         * Sets [Builder.finishTime] to an arbitrary JSON value.
+         *
+         * You should usually call [Builder.finishTime] with a well-typed [OffsetDateTime] value
+         * instead. This method is primarily for setting the field to an undocumented or not yet
+         * supported value.
+         */
+        fun finishTime(finishTime: JsonField<OffsetDateTime>) = apply {
+            this.finishTime = finishTime
+        }
+
+        /**
+         * A freeform description of the operation's progress. Only running operations may include
+         * this field, and its format may change.
+         */
+        fun progress(progress: String) = progress(JsonField.of(progress))
+
+        /**
+         * Sets [Builder.progress] to an arbitrary JSON value.
+         *
+         * You should usually call [Builder.progress] with a well-typed [String] value instead. This
+         * method is primarily for setting the field to an undocumented or not yet supported value.
+         */
+        fun progress(progress: JsonField<String>) = apply { this.progress = progress }
+
+        /** The result of the operation. Present only when the status is finished. */
+        fun result(result: OperationResult) = result(JsonField.of(result))
+
+        /**
+         * Sets [Builder.result] to an arbitrary JSON value.
+         *
+         * You should usually call [Builder.result] with a well-typed [OperationResult] value
+         * instead. This method is primarily for setting the field to an undocumented or not yet
+         * supported value.
+         */
+        fun result(result: JsonField<OperationResult>) = apply { this.result = result }
+
+        /** Alias for calling [result] with `OperationResult.ofSuccess(success)`. */
+        fun result(success: OperationResult.Success) = result(OperationResult.ofSuccess(success))
+
+        /** Alias for calling [result] with `OperationResult.ofError(error)`. */
+        fun result(error: OperationResult.Error) = result(OperationResult.ofError(error))
+
+        fun additionalProperties(additionalProperties: Map<String, JsonValue>) = apply {
+            this.additionalProperties.clear()
+            putAllAdditionalProperties(additionalProperties)
+        }
+
+        fun putAdditionalProperty(key: String, value: JsonValue) = apply {
+            additionalProperties.put(key, value)
+        }
+
+        fun putAllAdditionalProperties(additionalProperties: Map<String, JsonValue>) = apply {
+            this.additionalProperties.putAll(additionalProperties)
+        }
+
+        fun removeAdditionalProperty(key: String) = apply { additionalProperties.remove(key) }
+
+        fun removeAllAdditionalProperties(keys: Set<String>) = apply {
+            keys.forEach(::removeAdditionalProperty)
+        }
+
+        /**
+         * Returns an immutable instance of [Operation].
+         *
+         * Further updates to this [Builder] will not mutate the returned instance.
+         *
+         * The following fields are required:
+         * ```java
+         * .token()
+         * .startTime()
+         * .status()
+         * .type()
+         * ```
+         *
+         * @throws IllegalStateException if any required field is unset.
+         */
+        fun build(): Operation =
+            Operation(
+                checkRequired("token", token),
+                checkRequired("startTime", startTime),
+                checkRequired("status", status),
+                checkRequired("type", type),
+                finishTime,
+                progress,
+                result,
+                additionalProperties.toMutableMap(),
+            )
+    }
+
+    private var validated: Boolean = false
+
+    /**
+     * Validates that the types of all values in this object match their expected types recursively.
+     *
+     * This method is _not_ forwards compatible with new types from the API for existing fields.
+     *
+     * @throws TurbopufferInvalidDataException if any value type in this object doesn't match its
+     *   expected type.
+     */
+    fun validate(): Operation = apply {
+        if (validated) {
+            return@apply
+        }
+
+        token()
+        startTime()
+        status().validate()
+        type()
+        finishTime()
+        progress()
+        result().ifPresent { it.validate() }
+        validated = true
+    }
+
+    fun isValid(): Boolean =
+        try {
+            validate()
+            true
+        } catch (e: TurbopufferInvalidDataException) {
+            false
+        }
+
+    /**
+     * Returns a score indicating how many valid values are contained in this object recursively.
+     *
+     * Used for best match union deserialization.
+     */
+    @JvmSynthetic
+    internal fun validity(): Int =
+        (if (token.asKnown().isPresent) 1 else 0) +
+            (if (startTime.asKnown().isPresent) 1 else 0) +
+            (status.asKnown().getOrNull()?.validity() ?: 0) +
+            (if (type.asKnown().isPresent) 1 else 0) +
+            (if (finishTime.asKnown().isPresent) 1 else 0) +
+            (if (progress.asKnown().isPresent) 1 else 0) +
+            (result.asKnown().getOrNull()?.validity() ?: 0)
+
+    override fun equals(other: Any?): Boolean {
+        if (this === other) {
+            return true
+        }
+
+        return other is Operation &&
+            token == other.token &&
+            startTime == other.startTime &&
+            status == other.status &&
+            type == other.type &&
+            finishTime == other.finishTime &&
+            progress == other.progress &&
+            result == other.result &&
+            additionalProperties == other.additionalProperties
+    }
+
+    private val hashCode: Int by lazy {
+        Objects.hash(
+            token,
+            startTime,
+            status,
+            type,
+            finishTime,
+            progress,
+            result,
+            additionalProperties,
+        )
+    }
+
+    override fun hashCode(): Int = hashCode
+
+    override fun toString() =
+        "Operation{token=$token, startTime=$startTime, status=$status, type=$type, finishTime=$finishTime, progress=$progress, result=$result, additionalProperties=$additionalProperties}"
+}
