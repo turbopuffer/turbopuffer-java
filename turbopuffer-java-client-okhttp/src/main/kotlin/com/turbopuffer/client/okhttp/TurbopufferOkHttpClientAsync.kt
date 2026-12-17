@@ -208,7 +208,10 @@ class TurbopufferOkHttpClientAsync private constructor() {
          *
          * Defaults to a dedicated cached thread pool.
          *
-         * This class takes ownership of the executor and shuts it down, if possible, when closed.
+         * This class takes ownership of the executor. If it's an [ExecutorService], then it's shut
+         * down when this class is closed or, on Java 9+, garbage collected. To keep using an
+         * executor service elsewhere, pass `executorService::execute` instead, which is never shut
+         * down.
          */
         fun streamHandlerExecutor(streamHandlerExecutor: Executor) = apply {
             clientOptions.streamHandlerExecutor(streamHandlerExecutor)
