@@ -251,7 +251,7 @@ private constructor(
         private val startTime: JsonField<OffsetDateTime>,
         private val status: JsonValue,
         private val progress: JsonField<String>,
-        private val progressPercent: JsonField<Long>,
+        private val progressPercent: JsonField<Double>,
         private val additionalProperties: MutableMap<String, JsonValue>,
     ) {
 
@@ -266,7 +266,7 @@ private constructor(
             progress: JsonField<String> = JsonMissing.of(),
             @JsonProperty("progress_percent")
             @ExcludeMissing
-            progressPercent: JsonField<Long> = JsonMissing.of(),
+            progressPercent: JsonField<Double> = JsonMissing.of(),
         ) : this(startTime, status, progress, progressPercent, mutableMapOf())
 
         /**
@@ -303,7 +303,7 @@ private constructor(
          * @throws TurbopufferInvalidDataException if the JSON field has an unexpected type (e.g. if
          *   the server responded with an unexpected value).
          */
-        fun progressPercent(): Optional<Long> = progressPercent.getOptional("progress_percent")
+        fun progressPercent(): Optional<Double> = progressPercent.getOptional("progress_percent")
 
         /**
          * Returns the raw JSON value of [startTime].
@@ -329,7 +329,7 @@ private constructor(
          */
         @JsonProperty("progress_percent")
         @ExcludeMissing
-        fun _progressPercent(): JsonField<Long> = progressPercent
+        fun _progressPercent(): JsonField<Double> = progressPercent
 
         @JsonAnySetter
         private fun putAdditionalProperty(key: String, value: JsonValue) {
@@ -362,7 +362,7 @@ private constructor(
             private var startTime: JsonField<OffsetDateTime>? = null
             private var status: JsonValue = JsonValue.from("running")
             private var progress: JsonField<String> = JsonMissing.of()
-            private var progressPercent: JsonField<Long> = JsonMissing.of()
+            private var progressPercent: JsonField<Double> = JsonMissing.of()
             private var additionalProperties: MutableMap<String, JsonValue> = mutableMapOf()
 
             @JvmSynthetic
@@ -418,17 +418,17 @@ private constructor(
             fun progress(progress: JsonField<String>) = apply { this.progress = progress }
 
             /** Percentage of work completed. May be absent. */
-            fun progressPercent(progressPercent: Long) =
+            fun progressPercent(progressPercent: Double) =
                 progressPercent(JsonField.of(progressPercent))
 
             /**
              * Sets [Builder.progressPercent] to an arbitrary JSON value.
              *
-             * You should usually call [Builder.progressPercent] with a well-typed [Long] value
+             * You should usually call [Builder.progressPercent] with a well-typed [Double] value
              * instead. This method is primarily for setting the field to an undocumented or not yet
              * supported value.
              */
-            fun progressPercent(progressPercent: JsonField<Long>) = apply {
+            fun progressPercent(progressPercent: JsonField<Double>) = apply {
                 this.progressPercent = progressPercent
             }
 
