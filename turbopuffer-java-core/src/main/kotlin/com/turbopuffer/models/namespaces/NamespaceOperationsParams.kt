@@ -14,7 +14,7 @@ import kotlin.jvm.optionals.getOrNull
  * Requires an API key with admin permissions. Poll an individual operation by token for progress
  * and results.
  */
-class NamespaceListOperationsParams
+class NamespaceOperationsParams
 private constructor(
     private val namespace: String?,
     private val cursor: String?,
@@ -41,16 +41,15 @@ private constructor(
 
     companion object {
 
-        @JvmStatic fun none(): NamespaceListOperationsParams = builder().build()
+        @JvmStatic fun none(): NamespaceOperationsParams = builder().build()
 
         /**
-         * Returns a mutable builder for constructing an instance of
-         * [NamespaceListOperationsParams].
+         * Returns a mutable builder for constructing an instance of [NamespaceOperationsParams].
          */
         @JvmStatic fun builder() = Builder()
     }
 
-    /** A builder for [NamespaceListOperationsParams]. */
+    /** A builder for [NamespaceOperationsParams]. */
     class Builder internal constructor() {
 
         private var namespace: String? = null
@@ -60,12 +59,12 @@ private constructor(
         private var additionalQueryParams: QueryParams.Builder = QueryParams.builder()
 
         @JvmSynthetic
-        internal fun from(namespaceListOperationsParams: NamespaceListOperationsParams) = apply {
-            namespace = namespaceListOperationsParams.namespace
-            cursor = namespaceListOperationsParams.cursor
-            pageSize = namespaceListOperationsParams.pageSize
-            additionalHeaders = namespaceListOperationsParams.additionalHeaders.toBuilder()
-            additionalQueryParams = namespaceListOperationsParams.additionalQueryParams.toBuilder()
+        internal fun from(namespaceOperationsParams: NamespaceOperationsParams) = apply {
+            namespace = namespaceOperationsParams.namespace
+            cursor = namespaceOperationsParams.cursor
+            pageSize = namespaceOperationsParams.pageSize
+            additionalHeaders = namespaceOperationsParams.additionalHeaders.toBuilder()
+            additionalQueryParams = namespaceOperationsParams.additionalQueryParams.toBuilder()
         }
 
         fun namespace(namespace: String?) = apply { this.namespace = namespace }
@@ -191,12 +190,12 @@ private constructor(
         }
 
         /**
-         * Returns an immutable instance of [NamespaceListOperationsParams].
+         * Returns an immutable instance of [NamespaceOperationsParams].
          *
          * Further updates to this [Builder] will not mutate the returned instance.
          */
-        fun build(): NamespaceListOperationsParams =
-            NamespaceListOperationsParams(
+        fun build(): NamespaceOperationsParams =
+            NamespaceOperationsParams(
                 namespace,
                 cursor,
                 pageSize,
@@ -227,7 +226,7 @@ private constructor(
             return true
         }
 
-        return other is NamespaceListOperationsParams &&
+        return other is NamespaceOperationsParams &&
             namespace == other.namespace &&
             cursor == other.cursor &&
             pageSize == other.pageSize &&
@@ -239,5 +238,5 @@ private constructor(
         Objects.hash(namespace, cursor, pageSize, additionalHeaders, additionalQueryParams)
 
     override fun toString() =
-        "NamespaceListOperationsParams{namespace=$namespace, cursor=$cursor, pageSize=$pageSize, additionalHeaders=$additionalHeaders, additionalQueryParams=$additionalQueryParams}"
+        "NamespaceOperationsParams{namespace=$namespace, cursor=$cursor, pageSize=$pageSize, additionalHeaders=$additionalHeaders, additionalQueryParams=$additionalQueryParams}"
 }

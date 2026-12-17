@@ -6,11 +6,11 @@ import com.turbopuffer.core.http.QueryParams
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.Test
 
-internal class NamespaceListOperationsParamsTest {
+internal class NamespaceOperationsParamsTest {
 
     @Test
     fun create() {
-        NamespaceListOperationsParams.builder()
+        NamespaceOperationsParams.builder()
             .namespace("namespace")
             .cursor("cursor")
             .pageSize(1)
@@ -19,7 +19,7 @@ internal class NamespaceListOperationsParamsTest {
 
     @Test
     fun pathParams() {
-        val params = NamespaceListOperationsParams.builder().build()
+        val params = NamespaceOperationsParams.builder().build()
 
         assertThat(params._pathParam(0)).isEqualTo("")
         // out-of-bound path param
@@ -29,7 +29,7 @@ internal class NamespaceListOperationsParamsTest {
     @Test
     fun queryParams() {
         val params =
-            NamespaceListOperationsParams.builder()
+            NamespaceOperationsParams.builder()
                 .namespace("namespace")
                 .cursor("cursor")
                 .pageSize(1)
@@ -43,7 +43,7 @@ internal class NamespaceListOperationsParamsTest {
 
     @Test
     fun queryParamsWithoutOptionalFields() {
-        val params = NamespaceListOperationsParams.builder().build()
+        val params = NamespaceOperationsParams.builder().build()
 
         val queryParams = params._queryParams()
 

@@ -27,13 +27,13 @@ import com.turbopuffer.models.namespaces.NamespaceExplainQueryParams
 import com.turbopuffer.models.namespaces.NamespaceExplainQueryResponse
 import com.turbopuffer.models.namespaces.NamespaceHintCacheWarmParams
 import com.turbopuffer.models.namespaces.NamespaceHintCacheWarmResponse
-import com.turbopuffer.models.namespaces.NamespaceListOperationsPage
-import com.turbopuffer.models.namespaces.NamespaceListOperationsPageResponse
-import com.turbopuffer.models.namespaces.NamespaceListOperationsParams
 import com.turbopuffer.models.namespaces.NamespaceMetadata
 import com.turbopuffer.models.namespaces.NamespaceMetadataParams
 import com.turbopuffer.models.namespaces.NamespaceMultiQueryParams
 import com.turbopuffer.models.namespaces.NamespaceMultiQueryResponse
+import com.turbopuffer.models.namespaces.NamespaceOperationsPage
+import com.turbopuffer.models.namespaces.NamespaceOperationsPageResponse
+import com.turbopuffer.models.namespaces.NamespaceOperationsParams
 import com.turbopuffer.models.namespaces.NamespacePollCopyFromParams
 import com.turbopuffer.models.namespaces.NamespaceQueryParams
 import com.turbopuffer.models.namespaces.NamespaceQueryResponse
@@ -100,13 +100,6 @@ class NamespaceServiceImpl internal constructor(private val clientOptions: Clien
         // get /v1/namespaces/{namespace}/hint_cache_warm
         withRawResponse().hintCacheWarm(params, requestOptions).parse()
 
-    override fun listOperations(
-        params: NamespaceListOperationsParams,
-        requestOptions: RequestOptions,
-    ): NamespaceListOperationsPage =
-        // get /v1/namespaces/{namespace}/operations
-        withRawResponse().listOperations(params, requestOptions).parse()
-
     override fun metadata(
         params: NamespaceMetadataParams,
         requestOptions: RequestOptions,
@@ -120,6 +113,13 @@ class NamespaceServiceImpl internal constructor(private val clientOptions: Clien
     ): NamespaceMultiQueryResponse =
         // post /v2/namespaces/{namespace}/query?stainless_overload=multiQuery
         withRawResponse().multiQuery(params, requestOptions).parse()
+
+    override fun operations(
+        params: NamespaceOperationsParams,
+        requestOptions: RequestOptions,
+    ): NamespaceOperationsPage =
+        // get /v1/namespaces/{namespace}/operations
+        withRawResponse().operations(params, requestOptions).parse()
 
     override fun pollCopyFrom(
         params: NamespacePollCopyFromParams,
@@ -395,50 +395,6 @@ class NamespaceServiceImpl internal constructor(private val clientOptions: Clien
             }
         }
 
-        private val listOperationsHandler: Handler<NamespaceListOperationsPageResponse> =
-            jsonHandler<NamespaceListOperationsPageResponse>(clientOptions.jsonMapper)
-
-        override fun listOperations(
-            params: NamespaceListOperationsParams,
-            requestOptions: RequestOptions,
-        ): HttpResponseFor<NamespaceListOperationsPage> {
-            val request =
-                HttpRequest.builder()
-                    .method(HttpMethod.GET)
-                    .baseUrl(clientOptions.baseUrl())
-                    .addPathSegments(
-                        "v1",
-                        "namespaces",
-                        checkRequired(
-                            "namespace",
-                            params._pathParam(0).ifBlank {
-                                clientOptions.defaultNamespace().getOrNull()
-                            },
-                        ),
-                        "operations",
-                    )
-                    .build()
-                    .prepare(clientOptions, params)
-            val requestOptions = requestOptions.applyDefaults(RequestOptions.from(clientOptions))
-            val response = clientOptions.httpClient.execute(request, requestOptions)
-            return errorHandler.handle(response).parseable {
-                response
-                    .use { listOperationsHandler.handle(it) }
-                    .also {
-                        if (requestOptions.responseValidation!!) {
-                            it.validate()
-                        }
-                    }
-                    .let {
-                        NamespaceListOperationsPage.builder()
-                            .service(NamespaceServiceImpl(clientOptions))
-                            .params(params)
-                            .response(it)
-                            .build()
-                    }
-            }
-        }
-
         private val metadataHandler: Handler<NamespaceMetadata> =
             jsonHandler<NamespaceMetadata>(clientOptions.jsonMapper)
 
@@ -512,6 +468,50 @@ class NamespaceServiceImpl internal constructor(private val clientOptions: Clien
                         if (requestOptions.responseValidation!!) {
                             it.validate()
                         }
+                    }
+            }
+        }
+
+        private val operationsHandler: Handler<NamespaceOperationsPageResponse> =
+            jsonHandler<NamespaceOperationsPageResponse>(clientOptions.jsonMapper)
+
+        override fun operations(
+            params: NamespaceOperationsParams,
+            requestOptions: RequestOptions,
+        ): HttpResponseFor<NamespaceOperationsPage> {
+            val request =
+                HttpRequest.builder()
+                    .method(HttpMethod.GET)
+                    .baseUrl(clientOptions.baseUrl())
+                    .addPathSegments(
+                        "v1",
+                        "namespaces",
+                        checkRequired(
+                            "namespace",
+                            params._pathParam(0).ifBlank {
+                                clientOptions.defaultNamespace().getOrNull()
+                            },
+                        ),
+                        "operations",
+                    )
+                    .build()
+                    .prepare(clientOptions, params)
+            val requestOptions = requestOptions.applyDefaults(RequestOptions.from(clientOptions))
+            val response = clientOptions.httpClient.execute(request, requestOptions)
+            return errorHandler.handle(response).parseable {
+                response
+                    .use { operationsHandler.handle(it) }
+                    .also {
+                        if (requestOptions.responseValidation!!) {
+                            it.validate()
+                        }
+                    }
+                    .let {
+                        NamespaceOperationsPage.builder()
+                            .service(NamespaceServiceImpl(clientOptions))
+                            .params(params)
+                            .response(it)
+                            .build()
                     }
             }
         }

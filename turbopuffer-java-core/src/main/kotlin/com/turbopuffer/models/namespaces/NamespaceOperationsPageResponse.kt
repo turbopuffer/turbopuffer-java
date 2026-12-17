@@ -19,7 +19,7 @@ import java.util.Objects
 import java.util.Optional
 import kotlin.jvm.optionals.getOrNull
 
-class NamespaceListOperationsPageResponse
+class NamespaceOperationsPageResponse
 @JsonCreator(mode = JsonCreator.Mode.DISABLED)
 private constructor(
     private val nextCursor: JsonField<String>,
@@ -85,7 +85,7 @@ private constructor(
 
         /**
          * Returns a mutable builder for constructing an instance of
-         * [NamespaceListOperationsPageResponse].
+         * [NamespaceOperationsPageResponse].
          *
          * The following fields are required:
          * ```java
@@ -96,7 +96,7 @@ private constructor(
         @JvmStatic fun builder() = Builder()
     }
 
-    /** A builder for [NamespaceListOperationsPageResponse]. */
+    /** A builder for [NamespaceOperationsPageResponse]. */
     class Builder internal constructor() {
 
         private var nextCursor: JsonField<String>? = null
@@ -104,14 +104,13 @@ private constructor(
         private var additionalProperties: MutableMap<String, JsonValue> = mutableMapOf()
 
         @JvmSynthetic
-        internal fun from(
-            namespaceListOperationsPageResponse: NamespaceListOperationsPageResponse
-        ) = apply {
-            nextCursor = namespaceListOperationsPageResponse.nextCursor
-            operations = namespaceListOperationsPageResponse.operations.map { it.toMutableList() }
-            additionalProperties =
-                namespaceListOperationsPageResponse.additionalProperties.toMutableMap()
-        }
+        internal fun from(namespaceOperationsPageResponse: NamespaceOperationsPageResponse) =
+            apply {
+                nextCursor = namespaceOperationsPageResponse.nextCursor
+                operations = namespaceOperationsPageResponse.operations.map { it.toMutableList() }
+                additionalProperties =
+                    namespaceOperationsPageResponse.additionalProperties.toMutableMap()
+            }
 
         /** The cursor for the next page, or null on the last page. */
         fun nextCursor(nextCursor: String?) = nextCursor(JsonField.ofNullable(nextCursor))
@@ -174,7 +173,7 @@ private constructor(
         }
 
         /**
-         * Returns an immutable instance of [NamespaceListOperationsPageResponse].
+         * Returns an immutable instance of [NamespaceOperationsPageResponse].
          *
          * Further updates to this [Builder] will not mutate the returned instance.
          *
@@ -186,8 +185,8 @@ private constructor(
          *
          * @throws IllegalStateException if any required field is unset.
          */
-        fun build(): NamespaceListOperationsPageResponse =
-            NamespaceListOperationsPageResponse(
+        fun build(): NamespaceOperationsPageResponse =
+            NamespaceOperationsPageResponse(
                 checkRequired("nextCursor", nextCursor),
                 checkRequired("operations", operations).map { it.toImmutable() },
                 additionalProperties.toMutableMap(),
@@ -204,7 +203,7 @@ private constructor(
      * @throws TurbopufferInvalidDataException if any value type in this object doesn't match its
      *   expected type.
      */
-    fun validate(): NamespaceListOperationsPageResponse = apply {
+    fun validate(): NamespaceOperationsPageResponse = apply {
         if (validated) {
             return@apply
         }
@@ -237,7 +236,7 @@ private constructor(
             return true
         }
 
-        return other is NamespaceListOperationsPageResponse &&
+        return other is NamespaceOperationsPageResponse &&
             nextCursor == other.nextCursor &&
             operations == other.operations &&
             additionalProperties == other.additionalProperties
@@ -248,5 +247,5 @@ private constructor(
     override fun hashCode(): Int = hashCode
 
     override fun toString() =
-        "NamespaceListOperationsPageResponse{nextCursor=$nextCursor, operations=$operations, additionalProperties=$additionalProperties}"
+        "NamespaceOperationsPageResponse{nextCursor=$nextCursor, operations=$operations, additionalProperties=$additionalProperties}"
 }

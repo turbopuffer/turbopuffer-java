@@ -8,12 +8,12 @@ import java.time.OffsetDateTime
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.Test
 
-internal class NamespaceListOperationsPageResponseTest {
+internal class NamespaceOperationsPageResponseTest {
 
     @Test
     fun create() {
-        val namespaceListOperationsPageResponse =
-            NamespaceListOperationsPageResponse.builder()
+        val namespaceOperationsPageResponse =
+            NamespaceOperationsPageResponse.builder()
                 .nextCursor("next_cursor")
                 .addOperation(
                     OperationSummary.builder()
@@ -26,8 +26,8 @@ internal class NamespaceListOperationsPageResponseTest {
                 )
                 .build()
 
-        assertThat(namespaceListOperationsPageResponse.nextCursor()).contains("next_cursor")
-        assertThat(namespaceListOperationsPageResponse.operations())
+        assertThat(namespaceOperationsPageResponse.nextCursor()).contains("next_cursor")
+        assertThat(namespaceOperationsPageResponse.operations())
             .containsExactly(
                 OperationSummary.builder()
                     .token("token")
@@ -42,8 +42,8 @@ internal class NamespaceListOperationsPageResponseTest {
     @Test
     fun roundtrip() {
         val jsonMapper = jsonMapper()
-        val namespaceListOperationsPageResponse =
-            NamespaceListOperationsPageResponse.builder()
+        val namespaceOperationsPageResponse =
+            NamespaceOperationsPageResponse.builder()
                 .nextCursor("next_cursor")
                 .addOperation(
                     OperationSummary.builder()
@@ -56,13 +56,13 @@ internal class NamespaceListOperationsPageResponseTest {
                 )
                 .build()
 
-        val roundtrippedNamespaceListOperationsPageResponse =
+        val roundtrippedNamespaceOperationsPageResponse =
             jsonMapper.readValue(
-                jsonMapper.writeValueAsString(namespaceListOperationsPageResponse),
-                jacksonTypeRef<NamespaceListOperationsPageResponse>(),
+                jsonMapper.writeValueAsString(namespaceOperationsPageResponse),
+                jacksonTypeRef<NamespaceOperationsPageResponse>(),
             )
 
-        assertThat(roundtrippedNamespaceListOperationsPageResponse)
-            .isEqualTo(namespaceListOperationsPageResponse)
+        assertThat(roundtrippedNamespaceOperationsPageResponse)
+            .isEqualTo(namespaceOperationsPageResponse)
     }
 }
