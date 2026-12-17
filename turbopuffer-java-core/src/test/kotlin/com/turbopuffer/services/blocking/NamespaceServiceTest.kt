@@ -15,6 +15,7 @@ import com.turbopuffer.models.namespaces.NamespaceHintCacheWarmParams
 import com.turbopuffer.models.namespaces.NamespaceMetadataParams
 import com.turbopuffer.models.namespaces.NamespaceMetadataPatch
 import com.turbopuffer.models.namespaces.NamespaceMultiQueryParams
+import com.turbopuffer.models.namespaces.NamespaceOperationParams
 import com.turbopuffer.models.namespaces.NamespacePollCopyFromParams
 import com.turbopuffer.models.namespaces.NamespaceQueryParams
 import com.turbopuffer.models.namespaces.NamespaceRecallParams
@@ -200,6 +201,31 @@ internal class NamespaceServiceTest {
             )
 
         response.validate()
+    }
+
+    @Disabled("Mock server tests are disabled")
+    @Test
+    fun operation() {
+        val client = TurbopufferOkHttpClient.builder().apiKey("tpuf_A1...").build()
+        val namespaceService = client.namespaces()
+
+        val operation =
+            namespaceService.operation(
+                NamespaceOperationParams.builder().namespace("namespace").token("token").build()
+            )
+
+        operation.validate()
+    }
+
+    @Disabled("Mock server tests are disabled")
+    @Test
+    fun operations() {
+        val client = TurbopufferOkHttpClient.builder().apiKey("tpuf_A1...").build()
+        val namespaceService = client.namespaces()
+
+        val page = namespaceService.operations()
+
+        page.response().validate()
     }
 
     @Disabled("Mock server tests are disabled")
