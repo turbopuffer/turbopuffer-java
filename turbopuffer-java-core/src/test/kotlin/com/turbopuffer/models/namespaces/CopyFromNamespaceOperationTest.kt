@@ -20,7 +20,9 @@ internal class CopyFromNamespaceOperationTest {
         val running =
             CopyFromNamespaceOperation.Running.builder()
                 .startTime(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
+                .token("token")
                 .progress("progress")
+                .type("type")
                 .build()
 
         val copyFromNamespaceOperation = CopyFromNamespaceOperation.ofRunning(running)
@@ -36,7 +38,9 @@ internal class CopyFromNamespaceOperationTest {
             CopyFromNamespaceOperation.ofRunning(
                 CopyFromNamespaceOperation.Running.builder()
                     .startTime(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
+                    .token("token")
                     .progress("progress")
+                    .type("type")
                     .build()
             )
 
@@ -53,6 +57,7 @@ internal class CopyFromNamespaceOperationTest {
     fun ofFinished() {
         val finished =
             CopyFromNamespaceOperation.Finished.builder()
+                .token("token")
                 .finishTime(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
                 .result(
                     CopyFromNamespaceOperationResult.Success.builder()
@@ -90,6 +95,7 @@ internal class CopyFromNamespaceOperationTest {
                         .build()
                 )
                 .startTime(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
+                .type("type")
                 .build()
 
         val copyFromNamespaceOperation = CopyFromNamespaceOperation.ofFinished(finished)
@@ -104,6 +110,7 @@ internal class CopyFromNamespaceOperationTest {
         val copyFromNamespaceOperation =
             CopyFromNamespaceOperation.ofFinished(
                 CopyFromNamespaceOperation.Finished.builder()
+                    .token("token")
                     .finishTime(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
                     .result(
                         CopyFromNamespaceOperationResult.Success.builder()
@@ -141,6 +148,7 @@ internal class CopyFromNamespaceOperationTest {
                             .build()
                     )
                     .startTime(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
+                    .type("type")
                     .build()
             )
 
