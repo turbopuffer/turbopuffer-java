@@ -211,6 +211,18 @@ internal class NamespaceServiceAsyncTest {
 
     @Disabled("Mock server tests are disabled")
     @Test
+    fun operations() {
+        val client = TurbopufferOkHttpClientAsync.builder().apiKey("tpuf_A1...").build()
+        val namespaceServiceAsync = client.namespaces()
+
+        val pageFuture = namespaceServiceAsync.operations()
+
+        val page = pageFuture.get()
+        page.response().validate()
+    }
+
+    @Disabled("Mock server tests are disabled")
+    @Test
     fun pollCopyFrom() {
         val client = TurbopufferOkHttpClientAsync.builder().apiKey("tpuf_A1...").build()
         val namespaceServiceAsync = client.namespaces()

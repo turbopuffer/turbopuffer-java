@@ -22,6 +22,8 @@ import com.turbopuffer.models.namespaces.NamespaceMetadataParams
 import com.turbopuffer.models.namespaces.NamespaceMetadataPatch
 import com.turbopuffer.models.namespaces.NamespaceMultiQueryParams
 import com.turbopuffer.models.namespaces.NamespaceMultiQueryResponse
+import com.turbopuffer.models.namespaces.NamespaceOperationsPage
+import com.turbopuffer.models.namespaces.NamespaceOperationsParams
 import com.turbopuffer.models.namespaces.NamespacePollCopyFromParams
 import com.turbopuffer.models.namespaces.NamespaceQueryParams
 import com.turbopuffer.models.namespaces.NamespaceQueryResponse
@@ -171,6 +173,28 @@ interface NamespaceService {
         params: NamespaceMultiQueryParams,
         requestOptions: RequestOptions = RequestOptions.none(),
     ): NamespaceMultiQueryResponse
+
+    /**
+     * List running and recently finished asynchronous operations in a namespace, ordered by start
+     * time. Requires an API key with admin permissions. Poll an individual operation by token for
+     * progress and results.
+     */
+    fun operations(): NamespaceOperationsPage = operations(NamespaceOperationsParams.none())
+
+    /** @see operations */
+    fun operations(
+        params: NamespaceOperationsParams = NamespaceOperationsParams.none(),
+        requestOptions: RequestOptions = RequestOptions.none(),
+    ): NamespaceOperationsPage
+
+    /** @see operations */
+    fun operations(
+        params: NamespaceOperationsParams = NamespaceOperationsParams.none()
+    ): NamespaceOperationsPage = operations(params, RequestOptions.none())
+
+    /** @see operations */
+    fun operations(requestOptions: RequestOptions): NamespaceOperationsPage =
+        operations(NamespaceOperationsParams.none(), requestOptions)
 
     /**
      * Retrieve the current status of a copy operation. See
@@ -534,6 +558,32 @@ interface NamespaceService {
             params: NamespaceMultiQueryParams,
             requestOptions: RequestOptions = RequestOptions.none(),
         ): HttpResponseFor<NamespaceMultiQueryResponse>
+
+        /**
+         * Returns a raw HTTP response for `get /v1/namespaces/{namespace}/operations`, but is
+         * otherwise the same as [NamespaceService.operations].
+         */
+        @MustBeClosed
+        fun operations(): HttpResponseFor<NamespaceOperationsPage> =
+            operations(NamespaceOperationsParams.none())
+
+        /** @see operations */
+        @MustBeClosed
+        fun operations(
+            params: NamespaceOperationsParams = NamespaceOperationsParams.none(),
+            requestOptions: RequestOptions = RequestOptions.none(),
+        ): HttpResponseFor<NamespaceOperationsPage>
+
+        /** @see operations */
+        @MustBeClosed
+        fun operations(
+            params: NamespaceOperationsParams = NamespaceOperationsParams.none()
+        ): HttpResponseFor<NamespaceOperationsPage> = operations(params, RequestOptions.none())
+
+        /** @see operations */
+        @MustBeClosed
+        fun operations(requestOptions: RequestOptions): HttpResponseFor<NamespaceOperationsPage> =
+            operations(NamespaceOperationsParams.none(), requestOptions)
 
         /**
          * Returns a raw HTTP response for `get
