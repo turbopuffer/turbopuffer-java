@@ -7,7 +7,10 @@ import com.turbopuffer.core.Enum
 import com.turbopuffer.core.JsonField
 import com.turbopuffer.errors.TurbopufferInvalidDataException
 
-/** The tokenizer to use for full-text search on an attribute. Defaults to `word_v4`. */
+/**
+ * The tokenizer to use for full-text search on an attribute. Defaults to `word_v4` for new
+ * namespaces.
+ */
 class Tokenizer @JsonCreator private constructor(private val value: JsonField<String>) : Enum {
 
     /**
@@ -21,29 +24,91 @@ class Tokenizer @JsonCreator private constructor(private val value: JsonField<St
 
     companion object {
 
+        /**
+         * Tokenize text yourself. Only valid on `[]string` attributes, where each string is one
+         * token.
+         */
         @JvmField val PRE_TOKENIZED_ARRAY = of("pre_tokenized_array")
 
+        /** Like `word_v1`, but discards emoji. */
         @JvmField val WORD_V0 = of("word_v0")
 
+        /**
+         * Like `word_v2`, but treats ideographic characters as alphanumeric and classifies
+         * characters by Unicode v10.0.
+         */
         @JvmField val WORD_V1 = of("word_v1")
 
+        /**
+         * Forms tokens from ideographic characters, runs of alphanumeric characters, and emoji,
+         * classified by Unicode v16.0.
+         */
         @JvmField val WORD_V2 = of("word_v2")
 
+        /** Splits words using Unicode text segmentation rules (UAX */
         @JvmField val WORD_V3 = of("word_v3")
 
+        /**
+         * Like `word_v3`, but faster and with fixes for some edge cases. The default for new
+         * namespaces.
+         */
         @JvmField val WORD_V4 = of("word_v4")
+
+        /**
+         * Splits text on whitespace, keeping punctuation in tokens. Doesn't support `stemming` or
+         * `remove_stopwords`.
+         */
+        @JvmField val WHITESPACE = of("whitespace")
+
+        /** Dictionary-based segmentation for Chinese. */
+        @JvmField val SMARTCN = of("smartcn")
+
+        /** Dictionary-based segmentation for Japanese. */
+        @JvmField val KUROMOJI = of("kuromoji")
+
+        /** Dictionary-based segmentation for Korean. */
+        @JvmField val NORI = of("nori")
 
         @JvmStatic fun of(value: String) = Tokenizer(JsonField.of(value))
     }
 
     /** An enum containing [Tokenizer]'s known values. */
     enum class Known {
+        /**
+         * Tokenize text yourself. Only valid on `[]string` attributes, where each string is one
+         * token.
+         */
         PRE_TOKENIZED_ARRAY,
+        /** Like `word_v1`, but discards emoji. */
         WORD_V0,
+        /**
+         * Like `word_v2`, but treats ideographic characters as alphanumeric and classifies
+         * characters by Unicode v10.0.
+         */
         WORD_V1,
+        /**
+         * Forms tokens from ideographic characters, runs of alphanumeric characters, and emoji,
+         * classified by Unicode v16.0.
+         */
         WORD_V2,
+        /** Splits words using Unicode text segmentation rules (UAX */
         WORD_V3,
+        /**
+         * Like `word_v3`, but faster and with fixes for some edge cases. The default for new
+         * namespaces.
+         */
         WORD_V4,
+        /**
+         * Splits text on whitespace, keeping punctuation in tokens. Doesn't support `stemming` or
+         * `remove_stopwords`.
+         */
+        WHITESPACE,
+        /** Dictionary-based segmentation for Chinese. */
+        SMARTCN,
+        /** Dictionary-based segmentation for Japanese. */
+        KUROMOJI,
+        /** Dictionary-based segmentation for Korean. */
+        NORI,
     }
 
     /**
@@ -56,12 +121,41 @@ class Tokenizer @JsonCreator private constructor(private val value: JsonField<St
      * - It was constructed with an arbitrary value using the [of] method.
      */
     enum class Value {
+        /**
+         * Tokenize text yourself. Only valid on `[]string` attributes, where each string is one
+         * token.
+         */
         PRE_TOKENIZED_ARRAY,
+        /** Like `word_v1`, but discards emoji. */
         WORD_V0,
+        /**
+         * Like `word_v2`, but treats ideographic characters as alphanumeric and classifies
+         * characters by Unicode v10.0.
+         */
         WORD_V1,
+        /**
+         * Forms tokens from ideographic characters, runs of alphanumeric characters, and emoji,
+         * classified by Unicode v16.0.
+         */
         WORD_V2,
+        /** Splits words using Unicode text segmentation rules (UAX */
         WORD_V3,
+        /**
+         * Like `word_v3`, but faster and with fixes for some edge cases. The default for new
+         * namespaces.
+         */
         WORD_V4,
+        /**
+         * Splits text on whitespace, keeping punctuation in tokens. Doesn't support `stemming` or
+         * `remove_stopwords`.
+         */
+        WHITESPACE,
+        /** Dictionary-based segmentation for Chinese. */
+        SMARTCN,
+        /** Dictionary-based segmentation for Japanese. */
+        KUROMOJI,
+        /** Dictionary-based segmentation for Korean. */
+        NORI,
         /** An enum member indicating that [Tokenizer] was instantiated with an unknown value. */
         _UNKNOWN,
     }
@@ -81,6 +175,10 @@ class Tokenizer @JsonCreator private constructor(private val value: JsonField<St
             WORD_V2 -> Value.WORD_V2
             WORD_V3 -> Value.WORD_V3
             WORD_V4 -> Value.WORD_V4
+            WHITESPACE -> Value.WHITESPACE
+            SMARTCN -> Value.SMARTCN
+            KUROMOJI -> Value.KUROMOJI
+            NORI -> Value.NORI
             else -> Value._UNKNOWN
         }
 
@@ -101,6 +199,10 @@ class Tokenizer @JsonCreator private constructor(private val value: JsonField<St
             WORD_V2 -> Known.WORD_V2
             WORD_V3 -> Known.WORD_V3
             WORD_V4 -> Known.WORD_V4
+            WHITESPACE -> Known.WHITESPACE
+            SMARTCN -> Known.SMARTCN
+            KUROMOJI -> Known.KUROMOJI
+            NORI -> Known.NORI
             else -> throw TurbopufferInvalidDataException("Unknown Tokenizer: $value")
         }
 
