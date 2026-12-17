@@ -23,7 +23,7 @@ class NamespaceOperationsPageResponse
 @JsonCreator(mode = JsonCreator.Mode.DISABLED)
 private constructor(
     private val nextCursor: JsonField<String>,
-    private val operations: JsonField<List<OperationSummary>>,
+    private val operations: JsonField<List<Operation>>,
     private val additionalProperties: MutableMap<String, JsonValue>,
 ) {
 
@@ -34,7 +34,7 @@ private constructor(
         nextCursor: JsonField<String> = JsonMissing.of(),
         @JsonProperty("operations")
         @ExcludeMissing
-        operations: JsonField<List<OperationSummary>> = JsonMissing.of(),
+        operations: JsonField<List<Operation>> = JsonMissing.of(),
     ) : this(nextCursor, operations, mutableMapOf())
 
     /**
@@ -51,7 +51,7 @@ private constructor(
      * @throws TurbopufferInvalidDataException if the JSON field has an unexpected type or is
      *   unexpectedly missing or null (e.g. if the server responded with an unexpected value).
      */
-    fun operations(): List<OperationSummary> = operations.getRequired("operations")
+    fun operations(): List<Operation> = operations.getRequired("operations")
 
     /**
      * Returns the raw JSON value of [nextCursor].
@@ -67,7 +67,7 @@ private constructor(
      */
     @JsonProperty("operations")
     @ExcludeMissing
-    fun _operations(): JsonField<List<OperationSummary>> = operations
+    fun _operations(): JsonField<List<Operation>> = operations
 
     @JsonAnySetter
     private fun putAdditionalProperty(key: String, value: JsonValue) {
@@ -100,7 +100,7 @@ private constructor(
     class Builder internal constructor() {
 
         private var nextCursor: JsonField<String>? = null
-        private var operations: JsonField<MutableList<OperationSummary>>? = null
+        private var operations: JsonField<MutableList<Operation>>? = null
         private var additionalProperties: MutableMap<String, JsonValue> = mutableMapOf()
 
         @JvmSynthetic
@@ -128,25 +128,25 @@ private constructor(
         fun nextCursor(nextCursor: JsonField<String>) = apply { this.nextCursor = nextCursor }
 
         /** The operations on this page, in ascending order of start time. */
-        fun operations(operations: List<OperationSummary>) = operations(JsonField.of(operations))
+        fun operations(operations: List<Operation>) = operations(JsonField.of(operations))
 
         /**
          * Sets [Builder.operations] to an arbitrary JSON value.
          *
-         * You should usually call [Builder.operations] with a well-typed `List<OperationSummary>`
-         * value instead. This method is primarily for setting the field to an undocumented or not
-         * yet supported value.
+         * You should usually call [Builder.operations] with a well-typed `List<Operation>` value
+         * instead. This method is primarily for setting the field to an undocumented or not yet
+         * supported value.
          */
-        fun operations(operations: JsonField<List<OperationSummary>>) = apply {
+        fun operations(operations: JsonField<List<Operation>>) = apply {
             this.operations = operations.map { it.toMutableList() }
         }
 
         /**
-         * Adds a single [OperationSummary] to [operations].
+         * Adds a single [Operation] to [operations].
          *
          * @throws IllegalStateException if the field was previously set to a non-list.
          */
-        fun addOperation(operation: OperationSummary) = apply {
+        fun addOperation(operation: Operation) = apply {
             operations =
                 (operations ?: JsonField.of(mutableListOf())).also {
                     checkKnown("operations", it).add(operation)

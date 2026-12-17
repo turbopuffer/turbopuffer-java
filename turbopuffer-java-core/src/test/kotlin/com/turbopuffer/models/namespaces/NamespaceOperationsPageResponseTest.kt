@@ -3,6 +3,7 @@
 package com.turbopuffer.models.namespaces
 
 import com.fasterxml.jackson.module.kotlin.jacksonTypeRef
+import com.turbopuffer.core.JsonValue
 import com.turbopuffer.core.jsonMapper
 import java.time.OffsetDateTime
 import org.assertj.core.api.Assertions.assertThat
@@ -16,13 +17,18 @@ internal class NamespaceOperationsPageResponseTest {
             NamespaceOperationsPageResponse.builder()
                 .nextCursor("next_cursor")
                 .addOperation(
-                    OperationSummary.builder()
+                    Operation.builder()
                         .token("token")
                         .startTime(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
-                        .status(OperationSummary.Status.RUNNING)
+                        .status(Operation.Status.RUNNING)
                         .type("type")
                         .finishTime(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
                         .progress("progress")
+                        .result(
+                            OperationResult.Success.builder()
+                                .success(JsonValue.from(mapOf<String, Any>()))
+                                .build()
+                        )
                         .build()
                 )
                 .build()
@@ -30,13 +36,18 @@ internal class NamespaceOperationsPageResponseTest {
         assertThat(namespaceOperationsPageResponse.nextCursor()).contains("next_cursor")
         assertThat(namespaceOperationsPageResponse.operations())
             .containsExactly(
-                OperationSummary.builder()
+                Operation.builder()
                     .token("token")
                     .startTime(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
-                    .status(OperationSummary.Status.RUNNING)
+                    .status(Operation.Status.RUNNING)
                     .type("type")
                     .finishTime(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
                     .progress("progress")
+                    .result(
+                        OperationResult.Success.builder()
+                            .success(JsonValue.from(mapOf<String, Any>()))
+                            .build()
+                    )
                     .build()
             )
     }
@@ -48,13 +59,18 @@ internal class NamespaceOperationsPageResponseTest {
             NamespaceOperationsPageResponse.builder()
                 .nextCursor("next_cursor")
                 .addOperation(
-                    OperationSummary.builder()
+                    Operation.builder()
                         .token("token")
                         .startTime(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
-                        .status(OperationSummary.Status.RUNNING)
+                        .status(Operation.Status.RUNNING)
                         .type("type")
                         .finishTime(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
                         .progress("progress")
+                        .result(
+                            OperationResult.Success.builder()
+                                .success(JsonValue.from(mapOf<String, Any>()))
+                                .build()
+                        )
                         .build()
                 )
                 .build()

@@ -19,14 +19,14 @@ private constructor(
     private val streamHandlerExecutor: Executor,
     private val params: NamespaceOperationsParams,
     private val response: NamespaceOperationsPageResponse,
-) : PageAsync<OperationSummary> {
+) : PageAsync<Operation> {
 
     /**
      * Delegates to [NamespaceOperationsPageResponse], but gracefully handles missing data.
      *
      * @see NamespaceOperationsPageResponse.operations
      */
-    fun operations(): List<OperationSummary> =
+    fun operations(): List<Operation> =
         response._operations().getOptional("operations").getOrNull() ?: emptyList()
 
     /**
@@ -36,7 +36,7 @@ private constructor(
      */
     fun nextCursor(): Optional<String> = response._nextCursor().getOptional("next_cursor")
 
-    override fun items(): List<OperationSummary> = operations()
+    override fun items(): List<Operation> = operations()
 
     override fun hasNextPage(): Boolean = items().isNotEmpty() && nextCursor().isPresent
 
@@ -50,8 +50,7 @@ private constructor(
     override fun nextPage(): CompletableFuture<NamespaceOperationsPageAsync> =
         service.operations(nextPageParams())
 
-    fun autoPager(): AutoPagerAsync<OperationSummary> =
-        AutoPagerAsync.from(this, streamHandlerExecutor)
+    fun autoPager(): AutoPagerAsync<Operation> = AutoPagerAsync.from(this, streamHandlerExecutor)
 
     /** The parameters that were used to request this page. */
     fun params(): NamespaceOperationsParams = params

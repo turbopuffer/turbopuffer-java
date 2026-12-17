@@ -6,6 +6,7 @@ import com.fasterxml.jackson.annotation.JsonAnyGetter
 import com.fasterxml.jackson.annotation.JsonAnySetter
 import com.fasterxml.jackson.annotation.JsonCreator
 import com.fasterxml.jackson.annotation.JsonProperty
+import com.turbopuffer.core.Enum
 import com.turbopuffer.core.ExcludeMissing
 import com.turbopuffer.core.JsonField
 import com.turbopuffer.core.JsonMissing
@@ -18,13 +19,13 @@ import java.util.Objects
 import java.util.Optional
 import kotlin.jvm.optionals.getOrNull
 
-/** The current status of an asynchronous operation and its result once finished. */
+/** The current status of an asynchronous operation in a namespace. */
 class Operation
 @JsonCreator(mode = JsonCreator.Mode.DISABLED)
 private constructor(
     private val token: JsonField<String>,
     private val startTime: JsonField<OffsetDateTime>,
-    private val status: JsonField<OperationSummary.Status>,
+    private val status: JsonField<Status>,
     private val type: JsonField<String>,
     private val finishTime: JsonField<OffsetDateTime>,
     private val progress: JsonField<String>,
@@ -38,9 +39,7 @@ private constructor(
         @JsonProperty("start_time")
         @ExcludeMissing
         startTime: JsonField<OffsetDateTime> = JsonMissing.of(),
-        @JsonProperty("status")
-        @ExcludeMissing
-        status: JsonField<OperationSummary.Status> = JsonMissing.of(),
+        @JsonProperty("status") @ExcludeMissing status: JsonField<Status> = JsonMissing.of(),
         @JsonProperty("type") @ExcludeMissing type: JsonField<String> = JsonMissing.of(),
         @JsonProperty("finish_time")
         @ExcludeMissing
@@ -50,16 +49,6 @@ private constructor(
         @ExcludeMissing
         result: JsonField<OperationResult> = JsonMissing.of(),
     ) : this(token, startTime, status, type, finishTime, progress, result, mutableMapOf())
-
-    fun toOperationSummary(): OperationSummary =
-        OperationSummary.builder()
-            .token(token)
-            .startTime(startTime)
-            .status(status)
-            .type(type)
-            .finishTime(finishTime)
-            .progress(progress)
-            .build()
 
     /**
      * The token to use when polling the operation.
@@ -83,7 +72,7 @@ private constructor(
      * @throws TurbopufferInvalidDataException if the JSON field has an unexpected type or is
      *   unexpectedly missing or null (e.g. if the server responded with an unexpected value).
      */
-    fun status(): OperationSummary.Status = status.getRequired("status")
+    fun status(): Status = status.getRequired("status")
 
     /**
      * The kind of operation, such as copy_from_namespace or recall.
@@ -111,7 +100,7 @@ private constructor(
     fun progress(): Optional<String> = progress.getOptional("progress")
 
     /**
-     * The result of the operation. Present only when the status is finished.
+     * The result of the operation. Only included when polling a finished operation by token.
      *
      * @throws TurbopufferInvalidDataException if the JSON field has an unexpected type (e.g. if the
      *   server responded with an unexpected value).
@@ -139,9 +128,7 @@ private constructor(
      *
      * Unlike [status], this method doesn't throw if the JSON field has an unexpected type.
      */
-    @JsonProperty("status")
-    @ExcludeMissing
-    fun _status(): JsonField<OperationSummary.Status> = status
+    @JsonProperty("status") @ExcludeMissing fun _status(): JsonField<Status> = status
 
     /**
      * Returns the raw JSON value of [type].
@@ -206,7 +193,7 @@ private constructor(
 
         private var token: JsonField<String>? = null
         private var startTime: JsonField<OffsetDateTime>? = null
-        private var status: JsonField<OperationSummary.Status>? = null
+        private var status: JsonField<Status>? = null
         private var type: JsonField<String>? = null
         private var finishTime: JsonField<OffsetDateTime> = JsonMissing.of()
         private var progress: JsonField<String> = JsonMissing.of()
@@ -249,16 +236,15 @@ private constructor(
         fun startTime(startTime: JsonField<OffsetDateTime>) = apply { this.startTime = startTime }
 
         /** The last recorded status. Finished operations may have succeeded or failed. */
-        fun status(status: OperationSummary.Status) = status(JsonField.of(status))
+        fun status(status: Status) = status(JsonField.of(status))
 
         /**
          * Sets [Builder.status] to an arbitrary JSON value.
          *
-         * You should usually call [Builder.status] with a well-typed [OperationSummary.Status]
-         * value instead. This method is primarily for setting the field to an undocumented or not
-         * yet supported value.
+         * You should usually call [Builder.status] with a well-typed [Status] value instead. This
+         * method is primarily for setting the field to an undocumented or not yet supported value.
          */
-        fun status(status: JsonField<OperationSummary.Status>) = apply { this.status = status }
+        fun status(status: JsonField<Status>) = apply { this.status = status }
 
         /** The kind of operation, such as copy_from_namespace or recall. */
         fun type(type: String) = type(JsonField.of(type))
@@ -299,7 +285,9 @@ private constructor(
          */
         fun progress(progress: JsonField<String>) = apply { this.progress = progress }
 
-        /** The result of the operation. Present only when the status is finished. */
+        /**
+         * The result of the operation. Only included when polling a finished operation by token.
+         */
         fun result(result: OperationResult) = result(JsonField.of(result))
 
         /**
@@ -411,6 +399,143 @@ private constructor(
             (if (finishTime.asKnown().isPresent) 1 else 0) +
             (if (progress.asKnown().isPresent) 1 else 0) +
             (result.asKnown().getOrNull()?.validity() ?: 0)
+
+    /** The last recorded status. Finished operations may have succeeded or failed. */
+    class Status @JsonCreator private constructor(private val value: JsonField<String>) : Enum {
+
+        /**
+         * Returns this class instance's raw value.
+         *
+         * This is usually only useful if this instance was deserialized from data that doesn't
+         * match any known member, and you want to know that value. For example, if the SDK is on an
+         * older version than the API, then the API may respond with new members that the SDK is
+         * unaware of.
+         */
+        @com.fasterxml.jackson.annotation.JsonValue fun _value(): JsonField<String> = value
+
+        companion object {
+
+            @JvmField val RUNNING = of("running")
+
+            @JvmField val FINISHED = of("finished")
+
+            @JvmStatic fun of(value: String) = Status(JsonField.of(value))
+        }
+
+        /** An enum containing [Status]'s known values. */
+        enum class Known {
+            RUNNING,
+            FINISHED,
+        }
+
+        /**
+         * An enum containing [Status]'s known values, as well as an [_UNKNOWN] member.
+         *
+         * An instance of [Status] can contain an unknown value in a couple of cases:
+         * - It was deserialized from data that doesn't match any known member. For example, if the
+         *   SDK is on an older version than the API, then the API may respond with new members that
+         *   the SDK is unaware of.
+         * - It was constructed with an arbitrary value using the [of] method.
+         */
+        enum class Value {
+            RUNNING,
+            FINISHED,
+            /** An enum member indicating that [Status] was instantiated with an unknown value. */
+            _UNKNOWN,
+        }
+
+        /**
+         * Returns an enum member corresponding to this class instance's value, or [Value._UNKNOWN]
+         * if the class was instantiated with an unknown value.
+         *
+         * Use the [known] method instead if you're certain the value is always known or if you want
+         * to throw for the unknown case.
+         */
+        fun value(): Value =
+            when (this) {
+                RUNNING -> Value.RUNNING
+                FINISHED -> Value.FINISHED
+                else -> Value._UNKNOWN
+            }
+
+        /**
+         * Returns an enum member corresponding to this class instance's value.
+         *
+         * Use the [value] method instead if you're uncertain the value is always known and don't
+         * want to throw for the unknown case.
+         *
+         * @throws TurbopufferInvalidDataException if this class instance's value is a not a known
+         *   member.
+         */
+        fun known(): Known =
+            when (this) {
+                RUNNING -> Known.RUNNING
+                FINISHED -> Known.FINISHED
+                else -> throw TurbopufferInvalidDataException("Unknown Status: $value")
+            }
+
+        /**
+         * Returns this class instance's primitive wire representation.
+         *
+         * This differs from the [toString] method because that method is primarily for debugging
+         * and generally doesn't throw.
+         *
+         * @throws TurbopufferInvalidDataException if this class instance's value does not have the
+         *   expected primitive type.
+         */
+        fun asString(): String =
+            _value().asString().orElseThrow {
+                TurbopufferInvalidDataException("Value is not a String")
+            }
+
+        private var validated: Boolean = false
+
+        /**
+         * Validates that the types of all values in this object match their expected types
+         * recursively.
+         *
+         * This method is _not_ forwards compatible with new types from the API for existing fields.
+         *
+         * @throws TurbopufferInvalidDataException if any value type in this object doesn't match
+         *   its expected type.
+         */
+        fun validate(): Status = apply {
+            if (validated) {
+                return@apply
+            }
+
+            known()
+            validated = true
+        }
+
+        fun isValid(): Boolean =
+            try {
+                validate()
+                true
+            } catch (e: TurbopufferInvalidDataException) {
+                false
+            }
+
+        /**
+         * Returns a score indicating how many valid values are contained in this object
+         * recursively.
+         *
+         * Used for best match union deserialization.
+         */
+        @JvmSynthetic internal fun validity(): Int = if (value() == Value._UNKNOWN) 0 else 1
+
+        override fun equals(other: Any?): Boolean {
+            if (this === other) {
+                return true
+            }
+
+            return other is Status && value == other.value
+        }
+
+        override fun hashCode() = value.hashCode()
+
+        override fun toString() = value.toString()
+    }
 
     override fun equals(other: Any?): Boolean {
         if (this === other) {
