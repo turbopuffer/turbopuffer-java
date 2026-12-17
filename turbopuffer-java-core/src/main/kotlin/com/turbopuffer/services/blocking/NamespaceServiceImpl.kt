@@ -31,6 +31,7 @@ import com.turbopuffer.models.namespaces.NamespaceMetadata
 import com.turbopuffer.models.namespaces.NamespaceMetadataParams
 import com.turbopuffer.models.namespaces.NamespaceMultiQueryParams
 import com.turbopuffer.models.namespaces.NamespaceMultiQueryResponse
+import com.turbopuffer.models.namespaces.NamespaceOperationParams
 import com.turbopuffer.models.namespaces.NamespaceOperationsPage
 import com.turbopuffer.models.namespaces.NamespaceOperationsPageResponse
 import com.turbopuffer.models.namespaces.NamespaceOperationsParams
@@ -48,6 +49,7 @@ import com.turbopuffer.models.namespaces.NamespaceUpdateSchemaParams
 import com.turbopuffer.models.namespaces.NamespaceUpdateSchemaResponse
 import com.turbopuffer.models.namespaces.NamespaceWriteParams
 import com.turbopuffer.models.namespaces.NamespaceWriteResponse
+import com.turbopuffer.models.namespaces.Operation
 import java.util.function.Consumer
 import kotlin.jvm.optionals.getOrNull
 
@@ -113,6 +115,13 @@ class NamespaceServiceImpl internal constructor(private val clientOptions: Clien
     ): NamespaceMultiQueryResponse =
         // post /v2/namespaces/{namespace}/query?stainless_overload=multiQuery
         withRawResponse().multiQuery(params, requestOptions).parse()
+
+    override fun operation(
+        params: NamespaceOperationParams,
+        requestOptions: RequestOptions,
+    ): Operation =
+        // get /v1/namespaces/{namespace}/operations/{token}
+        withRawResponse().operation(params, requestOptions).parse()
 
     override fun operations(
         params: NamespaceOperationsParams,
@@ -464,6 +473,47 @@ class NamespaceServiceImpl internal constructor(private val clientOptions: Clien
             return errorHandler.handle(response).parseable {
                 response
                     .use { multiQueryHandler.handle(it) }
+                    .also {
+                        if (requestOptions.responseValidation!!) {
+                            it.validate()
+                        }
+                    }
+            }
+        }
+
+        private val operationHandler: Handler<Operation> =
+            jsonHandler<Operation>(clientOptions.jsonMapper)
+
+        override fun operation(
+            params: NamespaceOperationParams,
+            requestOptions: RequestOptions,
+        ): HttpResponseFor<Operation> {
+            // We check here instead of in the params builder because this can be specified
+            // positionally or in the params class.
+            checkRequired("token", params.token().getOrNull())
+            val request =
+                HttpRequest.builder()
+                    .method(HttpMethod.GET)
+                    .baseUrl(clientOptions.baseUrl())
+                    .addPathSegments(
+                        "v1",
+                        "namespaces",
+                        checkRequired(
+                            "namespace",
+                            params._pathParam(0).ifBlank {
+                                clientOptions.defaultNamespace().getOrNull()
+                            },
+                        ),
+                        "operations",
+                        params._pathParam(1),
+                    )
+                    .build()
+                    .prepare(clientOptions, params)
+            val requestOptions = requestOptions.applyDefaults(RequestOptions.from(clientOptions))
+            val response = clientOptions.httpClient.execute(request, requestOptions)
+            return errorHandler.handle(response).parseable {
+                response
+                    .use { operationHandler.handle(it) }
                     .also {
                         if (requestOptions.responseValidation!!) {
                             it.validate()
