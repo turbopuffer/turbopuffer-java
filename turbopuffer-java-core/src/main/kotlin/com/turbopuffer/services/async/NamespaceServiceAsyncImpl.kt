@@ -31,6 +31,9 @@ import com.turbopuffer.models.namespaces.NamespaceMetadata
 import com.turbopuffer.models.namespaces.NamespaceMetadataParams
 import com.turbopuffer.models.namespaces.NamespaceMultiQueryParams
 import com.turbopuffer.models.namespaces.NamespaceMultiQueryResponse
+import com.turbopuffer.models.namespaces.NamespaceOperationsPageAsync
+import com.turbopuffer.models.namespaces.NamespaceOperationsPageResponse
+import com.turbopuffer.models.namespaces.NamespaceOperationsParams
 import com.turbopuffer.models.namespaces.NamespacePollCopyFromParams
 import com.turbopuffer.models.namespaces.NamespaceQueryParams
 import com.turbopuffer.models.namespaces.NamespaceQueryResponse
@@ -109,6 +112,13 @@ class NamespaceServiceAsyncImpl internal constructor(private val clientOptions: 
     ): CompletableFuture<NamespaceMultiQueryResponse> =
         // post /v2/namespaces/{namespace}/query?stainless_overload=multiQuery
         withRawResponse().multiQuery(params, requestOptions).thenApply { it.parse() }
+
+    override fun operations(
+        params: NamespaceOperationsParams,
+        requestOptions: RequestOptions,
+    ): CompletableFuture<NamespaceOperationsPageAsync> =
+        // get /v1/namespaces/{namespace}/operations
+        withRawResponse().operations(params, requestOptions).thenApply { it.parse() }
 
     override fun pollCopyFrom(
         params: NamespacePollCopyFromParams,
@@ -462,6 +472,54 @@ class NamespaceServiceAsyncImpl internal constructor(private val clientOptions: 
                                 if (requestOptions.responseValidation!!) {
                                     it.validate()
                                 }
+                            }
+                    }
+                }
+        }
+
+        private val operationsHandler: Handler<NamespaceOperationsPageResponse> =
+            jsonHandler<NamespaceOperationsPageResponse>(clientOptions.jsonMapper)
+
+        override fun operations(
+            params: NamespaceOperationsParams,
+            requestOptions: RequestOptions,
+        ): CompletableFuture<HttpResponseFor<NamespaceOperationsPageAsync>> {
+            val request =
+                HttpRequest.builder()
+                    .method(HttpMethod.GET)
+                    .baseUrl(clientOptions.baseUrl())
+                    .addPathSegments(
+                        "v1",
+                        "namespaces",
+                        checkRequired(
+                            "namespace",
+                            params._pathParam(0).ifBlank {
+                                clientOptions.defaultNamespace().getOrNull()
+                            },
+                        ),
+                        "operations",
+                    )
+                    .build()
+                    .prepareAsync(clientOptions, params)
+            val requestOptions = requestOptions.applyDefaults(RequestOptions.from(clientOptions))
+            return request
+                .thenComposeAsync { clientOptions.httpClient.executeAsync(it, requestOptions) }
+                .thenApply { response ->
+                    errorHandler.handle(response).parseable {
+                        response
+                            .use { operationsHandler.handle(it) }
+                            .also {
+                                if (requestOptions.responseValidation!!) {
+                                    it.validate()
+                                }
+                            }
+                            .let {
+                                NamespaceOperationsPageAsync.builder()
+                                    .service(NamespaceServiceAsyncImpl(clientOptions))
+                                    .streamHandlerExecutor(clientOptions.streamHandlerExecutor)
+                                    .params(params)
+                                    .response(it)
+                                    .build()
                             }
                     }
                 }
