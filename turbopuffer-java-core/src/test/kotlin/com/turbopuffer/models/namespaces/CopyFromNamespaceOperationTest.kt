@@ -19,10 +19,10 @@ internal class CopyFromNamespaceOperationTest {
     fun ofRunning() {
         val running =
             CopyFromNamespaceOperation.Running.builder()
-                .token("token")
                 .startTime(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
-                .type("type")
+                .token("token")
                 .progress("progress")
+                .type("type")
                 .build()
 
         val copyFromNamespaceOperation = CopyFromNamespaceOperation.ofRunning(running)
@@ -37,10 +37,10 @@ internal class CopyFromNamespaceOperationTest {
         val copyFromNamespaceOperation =
             CopyFromNamespaceOperation.ofRunning(
                 CopyFromNamespaceOperation.Running.builder()
-                    .token("token")
                     .startTime(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
-                    .type("type")
+                    .token("token")
                     .progress("progress")
+                    .type("type")
                     .build()
             )
 
