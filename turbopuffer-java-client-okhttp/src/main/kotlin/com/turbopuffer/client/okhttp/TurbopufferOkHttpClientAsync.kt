@@ -103,7 +103,7 @@ class TurbopufferOkHttpClientAsync private constructor() {
          *
          * If this is set, then [keepAliveDuration] must also be set.
          *
-         * If unset, then OkHttp's default is used.
+         * If unset, then up to 64 idle connections are kept for 5 minutes.
          */
         fun maxIdleConnections(maxIdleConnections: Int?) = apply {
             this.maxIdleConnections = maxIdleConnections
@@ -128,7 +128,7 @@ class TurbopufferOkHttpClientAsync private constructor() {
          *
          * If this is set, then [maxIdleConnections] must also be set.
          *
-         * If unset, then OkHttp's default is used.
+         * If unset, then up to 64 idle connections are kept for 5 minutes.
          */
         fun keepAliveDuration(keepAliveDuration: Duration?) = apply {
             this.keepAliveDuration = keepAliveDuration

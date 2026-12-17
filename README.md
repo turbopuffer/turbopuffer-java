@@ -2,8 +2,8 @@
 
 <!-- x-release-please-start-version -->
 
-[![Maven Central](https://img.shields.io/maven-central/v/com.turbopuffer/turbopuffer-java)](https://central.sonatype.com/artifact/com.turbopuffer/turbopuffer-java/2.13.0)
-[![javadoc](https://javadoc.io/badge2/com.turbopuffer/turbopuffer-java/javadoc.svg)](https://javadoc.io/doc/com.turbopuffer/turbopuffer-java/2.13.0)
+[![Maven Central](https://img.shields.io/maven-central/v/com.turbopuffer/turbopuffer-java)](https://central.sonatype.com/artifact/com.turbopuffer/turbopuffer-java/2.14.0)
+[![javadoc](https://javadoc.io/badge2/com.turbopuffer/turbopuffer-java/javadoc.svg)](https://javadoc.io/doc/com.turbopuffer/turbopuffer-java/2.14.0)
 
 <!-- x-release-please-end -->
 
@@ -13,7 +13,7 @@ It is generated with [Stainless](https://www.stainless.com/).
 
 <!-- x-release-please-start-version -->
 
-The REST API documentation can be found on [turbopuffer.com](https://turbopuffer.com/docs/api-overview). Javadocs are available on [javadoc.io](https://javadoc.io/doc/com.turbopuffer/turbopuffer-java/2.13.0).
+The REST API documentation can be found on [turbopuffer.com](https://turbopuffer.com/docs/api-overview). Javadocs are available on [javadoc.io](https://javadoc.io/doc/com.turbopuffer/turbopuffer-java/2.14.0).
 
 <!-- x-release-please-end -->
 
@@ -24,7 +24,7 @@ The REST API documentation can be found on [turbopuffer.com](https://turbopuffer
 ### Gradle
 
 ```kotlin
-implementation("com.turbopuffer:turbopuffer-java:2.13.0")
+implementation("com.turbopuffer:turbopuffer-java:2.14.0")
 ```
 
 ### Maven
@@ -33,7 +33,7 @@ implementation("com.turbopuffer:turbopuffer-java:2.13.0")
 <dependency>
   <groupId>com.turbopuffer</groupId>
   <artifactId>turbopuffer-java</artifactId>
-  <version>2.13.0</version>
+  <version>2.14.0</version>
 </dependency>
 ```
 
@@ -61,19 +61,17 @@ TurbopufferClient client = TurbopufferOkHttpClient.builder()
 NamespaceWriteParams params = NamespaceWriteParams.builder()
     .distanceMetric(DistanceMetric.COSINE_DISTANCE)
     .addUpsertRow(Row.builder()
-        .id("2108ed60-6851-49a0-9016-8325434f3845")
-        .vectorOfNumber(List.of(
-          0.1, 0.2
-        ))
+        .put("id", "2108ed60-6851-49a0-9016-8325434f3845")
+        .vector(new float[]{0.1f, 0.2f})
         .build())
     .build();
 
-var ns = tpuf.namespace("example");
+var ns = client.namespace("example");
 
 // Query nearest neighbors with filter.
 var queryResult = ns.query(
     NamespaceQueryParams.builder()
-    .rankBy(RankBy.vector("vector", List.of(0.1f, 0.2f)))
+    .rankBy(RankBy.ann("vector", List.of(0.1f, 0.2f)))
     .topK(10)
     .filters(Filter.and(Filter.eq("name", "foo"), Filter.eq("public", 1)))
     .includeAttributes("name")
@@ -94,6 +92,30 @@ System.out.println(ftsResult.rows().get());
 // [{id=1, $dist=0.19856808}, {id=2, $dist=0.16853257}]
 
 // See https://turbopuffer.com/docs/quickstart for more.
+```
+
+### Base64 vectors
+
+A `float[]` passed to `Row.Builder` or `Columns.Builder` for the `vector` attribute is sent as a
+base64 string of its little-endian f32 bytes, which is several times smaller and faster to
+serialize than a list of numbers. For other vector attributes, use `putVector` (rows) or
+`putVectors` (columns). A `float[]` for any other attribute is sent as an array of numbers, as
+`[]float` attributes require. Set `vectorEncoding(VectorEncoding.BASE64)` on a query to get vectors back as base64
+strings, and decode them with `Vectors.decode`, passing the vector's dtype if it isn't f32:
+
+```java
+ns.write(NamespaceWriteParams.builder()
+    .distanceMetric(DistanceMetric.COSINE_DISTANCE)
+    .addUpsertRow(Row.builder().put("id", 1).vector(new float[]{0.1f, 0.2f}).build())
+    .build());
+
+var result = ns.query(NamespaceQueryParams.builder()
+    .rankBy(RankBy.ann("vector", List.of(0.1f, 0.2f)))
+    .topK(10)
+    .includeAttributes("vector")
+    .vectorEncoding(VectorEncoding.BASE64)
+    .build());
+float[] vector = Vectors.decode(result.rows().get().get(0).get("vector"));
 ```
 
 ## Client configuration
@@ -188,7 +210,6 @@ import com.turbopuffer.models.namespaces.DistanceMetric;
 import com.turbopuffer.models.namespaces.NamespaceWriteParams;
 import com.turbopuffer.models.namespaces.NamespaceWriteResponse;
 import com.turbopuffer.models.namespaces.Row;
-import java.util.List;
 import java.util.concurrent.CompletableFuture;
 
 TurbopufferClient client = TurbopufferOkHttpClient.builder()
@@ -201,10 +222,8 @@ TurbopufferClient client = TurbopufferOkHttpClient.builder()
 NamespaceWriteParams params = NamespaceWriteParams.builder()
     .distanceMetric(DistanceMetric.COSINE_DISTANCE)
     .addUpsertRow(Row.builder()
-        .id("2108ed60-6851-49a0-9016-8325434f3845")
-        .vectorOfNumber(List.of(
-          0.1, 0.2
-        ))
+        .put("id", "2108ed60-6851-49a0-9016-8325434f3845")
+        .vector(new float[]{0.1f, 0.2f})
         .build())
     .build();
 CompletableFuture<NamespaceWriteResponse> response = client.async().namespace("ns").write(params);
@@ -219,7 +238,6 @@ import com.turbopuffer.models.namespaces.DistanceMetric;
 import com.turbopuffer.models.namespaces.NamespaceWriteParams;
 import com.turbopuffer.models.namespaces.NamespaceWriteResponse;
 import com.turbopuffer.models.namespaces.Row;
-import java.util.List;
 import java.util.concurrent.CompletableFuture;
 
 TurbopufferClientAsync client = TurbopufferOkHttpClientAsync.builder()
@@ -232,10 +250,8 @@ TurbopufferClientAsync client = TurbopufferOkHttpClientAsync.builder()
 NamespaceWriteParams params = NamespaceWriteParams.builder()
     .distanceMetric(DistanceMetric.COSINE_DISTANCE)
     .addUpsertRow(Row.builder()
-        .id("2108ed60-6851-49a0-9016-8325434f3845")
-        .vectorOfNumber(List.of(
-          0.1, 0.2
-        ))
+        .put("id", "2108ed60-6851-49a0-9016-8325434f3845")
+        .vector(new float[]{0.1f, 0.2f})
         .build())
     .build();
 CompletableFuture<NamespaceWriteResponse> response = client.namespace("ns").write(params);
@@ -548,12 +564,13 @@ TurbopufferClient client = TurbopufferOkHttpClient.builder()
     .build();
 ```
 
-If both options are unset, OkHttp's default connection pool settings are used.
+If both options are unset, the pool keeps up to 64 idle connections for 5 minutes.
 
 ### Compression
 
-Requests default to not advertising gzip compression. To enable compression so responses are
-transparently decompressed by OkHttp, set the `compression` option to `true`:
+Compression is off by default. To enable it, set the `compression` option to `true`. Request bodies
+over 1 KiB are then gzipped (once, even if the request is retried), and responses are compressed by
+the server and transparently decompressed by OkHttp:
 
 ```java
 TurbopufferClient compressedClient = TurbopufferOkHttpClient.builder()
@@ -568,7 +585,8 @@ Or temporarily override it:
 TurbopufferClient clientWithOptions = client.withOptions(opts -> opts.compression(true));
 ```
 
-Request bodies are never compressed unless you add a custom interceptor.
+Compression trades CPU for bandwidth, so it's worth enabling when the client is bandwidth
+constrained rather than CPU limited.
 
 ### HTTPS
 
@@ -669,15 +687,12 @@ To set a documented parameter or property to an undocumented or not yet supporte
 import com.turbopuffer.core.JsonValue;
 import com.turbopuffer.models.namespaces.NamespaceWriteParams;
 import com.turbopuffer.models.namespaces.Row;
-import java.util.List;
 
 NamespaceWriteParams params = NamespaceWriteParams.builder()
     .distanceMetric(JsonValue.from(42))
     .addUpsertRow(Row.builder()
-        .id("2108ed60-6851-49a0-9016-8325434f3845")
-        .vectorOfNumber(List.of(
-          0.1, 0.2
-        ))
+        .put("id", "2108ed60-6851-49a0-9016-8325434f3845")
+        .vector(new float[]{0.1f, 0.2f})
         .build())
     .build();
 ```
