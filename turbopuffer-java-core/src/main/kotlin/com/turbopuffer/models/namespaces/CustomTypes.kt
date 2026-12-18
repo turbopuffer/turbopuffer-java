@@ -23,7 +23,51 @@ sealed class AggregateBy() {
     companion object {
         @JvmStatic public fun count(): AggregateByCount = AggregateByCount.create()
 
-        @JvmStatic public fun sum(attr: String): AggregateBySum = AggregateBySum.create(attr)
+        @JvmStatic public fun sum(attr: AggregateExpr): AggregateBySum = AggregateBySum.create(attr)
+
+        @JvmStatic
+        public fun sum(attr: String): AggregateBySum = sum(AggregateExprAttr.create(attr))
+
+        @JvmStatic public fun avg(attr: AggregateExpr): AggregateByAvg = AggregateByAvg.create(attr)
+
+        @JvmStatic
+        public fun avg(attr: String): AggregateByAvg = avg(AggregateExprAttr.create(attr))
+
+        @JvmStatic public fun min(attr: AggregateExpr): AggregateByMin = AggregateByMin.create(attr)
+
+        @JvmStatic
+        public fun min(attr: String): AggregateByMin = min(AggregateExprAttr.create(attr))
+
+        @JvmStatic public fun max(attr: AggregateExpr): AggregateByMax = AggregateByMax.create(attr)
+
+        @JvmStatic
+        public fun max(attr: String): AggregateByMax = max(AggregateExprAttr.create(attr))
+
+        @JvmStatic
+        public fun approxPercentile(
+            attr: AggregateExpr,
+            quantile: Double,
+        ): AggregateByApproxPercentile = AggregateByApproxPercentile.create(attr, quantile)
+
+        @JvmStatic
+        public fun approxPercentile(attr: String, quantile: Double): AggregateByApproxPercentile =
+            approxPercentile(AggregateExprAttr.create(attr), quantile)
+
+        @JvmStatic
+        public fun distinct(attr: AggregateExpr): AggregateByDistinct =
+            AggregateByDistinct.create(attr)
+
+        @JvmStatic
+        public fun distinct(attr: String): AggregateByDistinct =
+            distinct(AggregateExprAttr.create(attr))
+
+        @JvmStatic
+        public fun countDistinct(attr: AggregateExpr): AggregateByCountDistinct =
+            AggregateByCountDistinct.create(attr)
+
+        @JvmStatic
+        public fun countDistinct(attr: String): AggregateByCountDistinct =
+            countDistinct(AggregateExprAttr.create(attr))
 
         @JvmStatic
         public fun count(attr: String): AggregateByCountDeprecated =
@@ -42,6 +86,43 @@ class AggregateByRaw internal constructor(value: JsonValue) : AggregateBy() {
 
     override fun toString(): String {
         return jsonMapper.writeValueAsString(value)
+    }
+}
+
+@JsonAutoDetect(fieldVisibility = Visibility.ANY)
+@JsonFormat(shape = JsonFormat.Shape.ARRAY)
+@JsonPropertyOrder("f0", "attr", "quantile")
+class AggregateByApproxPercentile private constructor(attr: AggregateExpr, quantile: Double) :
+    AggregateBy() {
+    private val f0: String = "ApproxPercentile"
+    private val attr: AggregateExpr = attr
+    private val quantile: Double = quantile
+
+    override fun toString(): String {
+        return jsonMapper.writeValueAsString(this)
+    }
+
+    companion object {
+        @JvmSynthetic
+        internal fun create(attr: AggregateExpr, quantile: Double): AggregateByApproxPercentile =
+            AggregateByApproxPercentile(attr, quantile)
+    }
+}
+
+@JsonAutoDetect(fieldVisibility = Visibility.ANY)
+@JsonFormat(shape = JsonFormat.Shape.ARRAY)
+@JsonPropertyOrder("f0", "attr")
+class AggregateByAvg private constructor(attr: AggregateExpr) : AggregateBy() {
+    private val f0: String = "Avg"
+    private val attr: AggregateExpr = attr
+
+    override fun toString(): String {
+        return jsonMapper.writeValueAsString(this)
+    }
+
+    companion object {
+        @JvmSynthetic
+        internal fun create(attr: AggregateExpr): AggregateByAvg = AggregateByAvg(attr)
     }
 }
 
@@ -81,17 +162,398 @@ class AggregateByCountDeprecated private constructor(attr: String) : AggregateBy
 @JsonAutoDetect(fieldVisibility = Visibility.ANY)
 @JsonFormat(shape = JsonFormat.Shape.ARRAY)
 @JsonPropertyOrder("f0", "attr")
-class AggregateBySum private constructor(attr: String) : AggregateBy() {
-    private val f0: String = "Sum"
-    private val attr: String = attr
+class AggregateByCountDistinct private constructor(attr: AggregateExpr) : AggregateBy() {
+    private val f0: String = "CountDistinct"
+    private val attr: AggregateExpr = attr
 
     override fun toString(): String {
         return jsonMapper.writeValueAsString(this)
     }
 
     companion object {
-        @JvmSynthetic internal fun create(attr: String): AggregateBySum = AggregateBySum(attr)
+        @JvmSynthetic
+        internal fun create(attr: AggregateExpr): AggregateByCountDistinct =
+            AggregateByCountDistinct(attr)
     }
+}
+
+@JsonAutoDetect(fieldVisibility = Visibility.ANY)
+@JsonFormat(shape = JsonFormat.Shape.ARRAY)
+@JsonPropertyOrder("f0", "attr")
+class AggregateByDistinct private constructor(attr: AggregateExpr) : AggregateBy() {
+    private val f0: String = "Distinct"
+    private val attr: AggregateExpr = attr
+
+    override fun toString(): String {
+        return jsonMapper.writeValueAsString(this)
+    }
+
+    companion object {
+        @JvmSynthetic
+        internal fun create(attr: AggregateExpr): AggregateByDistinct = AggregateByDistinct(attr)
+    }
+}
+
+@JsonAutoDetect(fieldVisibility = Visibility.ANY)
+@JsonFormat(shape = JsonFormat.Shape.ARRAY)
+@JsonPropertyOrder("f0", "attr")
+class AggregateByMax private constructor(attr: AggregateExpr) : AggregateBy() {
+    private val f0: String = "Max"
+    private val attr: AggregateExpr = attr
+
+    override fun toString(): String {
+        return jsonMapper.writeValueAsString(this)
+    }
+
+    companion object {
+        @JvmSynthetic
+        internal fun create(attr: AggregateExpr): AggregateByMax = AggregateByMax(attr)
+    }
+}
+
+@JsonAutoDetect(fieldVisibility = Visibility.ANY)
+@JsonFormat(shape = JsonFormat.Shape.ARRAY)
+@JsonPropertyOrder("f0", "attr")
+class AggregateByMin private constructor(attr: AggregateExpr) : AggregateBy() {
+    private val f0: String = "Min"
+    private val attr: AggregateExpr = attr
+
+    override fun toString(): String {
+        return jsonMapper.writeValueAsString(this)
+    }
+
+    companion object {
+        @JvmSynthetic
+        internal fun create(attr: AggregateExpr): AggregateByMin = AggregateByMin(attr)
+    }
+}
+
+@JsonAutoDetect(fieldVisibility = Visibility.ANY)
+@JsonFormat(shape = JsonFormat.Shape.ARRAY)
+@JsonPropertyOrder("f0", "attr")
+class AggregateBySum private constructor(attr: AggregateExpr) : AggregateBy() {
+    private val f0: String = "Sum"
+    private val attr: AggregateExpr = attr
+
+    override fun toString(): String {
+        return jsonMapper.writeValueAsString(this)
+    }
+
+    companion object {
+        @JvmSynthetic
+        internal fun create(attr: AggregateExpr): AggregateBySum = AggregateBySum(attr)
+    }
+}
+
+@JsonDeserialize(using = AggregateExpr.Deserializer::class)
+sealed class AggregateExpr() : AggregateExprOperand() {
+    companion object {
+        @JvmStatic
+        public fun attr(value: String): AggregateExprAttr = AggregateExprAttr.create(value)
+
+        @JvmStatic
+        public fun dateTrunc(f1: DateUnit, f2: AggregateExpr): AggregateExprDateTrunc =
+            AggregateExprDateTrunc.create(f1, f2)
+
+        @JvmStatic
+        public fun dateTrunc(f1: DateUnit, f2: String): AggregateExprDateTrunc =
+            dateTrunc(f1, AggregateExprAttr.create(f2))
+
+        @JvmStatic
+        public fun datePart(f1: DateUnit, f2: AggregateExpr): AggregateExprDatePart =
+            AggregateExprDatePart.create(f1, f2)
+
+        @JvmStatic
+        public fun datePart(f1: DateUnit, f2: String): AggregateExprDatePart =
+            datePart(f1, AggregateExprAttr.create(f2))
+
+        @JvmStatic
+        public fun add(f1: AggregateExprOperand, f2: AggregateExprOperand): AggregateExprAdd =
+            AggregateExprAdd.create(f1, f2)
+
+        @JvmStatic
+        public fun sub(f1: AggregateExprOperand, f2: AggregateExprOperand): AggregateExprSub =
+            AggregateExprSub.create(f1, f2)
+
+        @JvmStatic
+        public fun mul(f1: AggregateExprOperand, f2: AggregateExprOperand): AggregateExprMul =
+            AggregateExprMul.create(f1, f2)
+
+        @JvmStatic
+        public fun div(f1: AggregateExprOperand, f2: AggregateExprOperand): AggregateExprDiv =
+            AggregateExprDiv.create(f1, f2)
+
+        @JvmStatic
+        public fun least(f1: AggregateExprOperand, f2: AggregateExprOperand): AggregateExprLeast =
+            AggregateExprLeast.create(f1, f2)
+
+        @JvmStatic
+        public fun greatest(
+            f1: AggregateExprOperand,
+            f2: AggregateExprOperand,
+        ): AggregateExprGreatest = AggregateExprGreatest.create(f1, f2)
+
+        @JvmStatic
+        public fun cast(f1: NumericType, f2: AggregateExpr): AggregateExprCast =
+            AggregateExprCast.create(f1, f2)
+
+        @JvmStatic
+        public fun cast(f1: NumericType, f2: String): AggregateExprCast =
+            cast(f1, AggregateExprAttr.create(f2))
+    }
+
+    class Deserializer : BaseDeserializer<AggregateExpr>(AggregateExpr::class) {
+        override fun ObjectCodec.deserialize(node: JsonNode): AggregateExpr {
+            return AggregateExprRaw(JsonValue.fromJsonNode(node))
+        }
+    }
+}
+
+class AggregateExprRaw internal constructor(value: JsonValue) : AggregateExpr() {
+    @JsonValueAnnotation private val value: JsonValue = value
+
+    override fun toString(): String {
+        return jsonMapper.writeValueAsString(value)
+    }
+}
+
+@JsonAutoDetect(fieldVisibility = Visibility.ANY)
+@JsonFormat(shape = JsonFormat.Shape.ARRAY)
+@JsonPropertyOrder("f0", "f1", "f2")
+class AggregateExprAdd private constructor(f1: AggregateExprOperand, f2: AggregateExprOperand) :
+    AggregateExpr() {
+    private val f0: String = "Add"
+    private val f1: AggregateExprOperand = f1
+    private val f2: AggregateExprOperand = f2
+
+    override fun toString(): String {
+        return jsonMapper.writeValueAsString(this)
+    }
+
+    companion object {
+        @JvmSynthetic
+        internal fun create(f1: AggregateExprOperand, f2: AggregateExprOperand): AggregateExprAdd =
+            AggregateExprAdd(f1, f2)
+    }
+}
+
+class AggregateExprAttr private constructor(value: String) : AggregateExpr() {
+    @JsonValueAnnotation private val value: String = value
+
+    override fun toString(): String {
+        return jsonMapper.writeValueAsString(value)
+    }
+
+    companion object {
+        @JvmSynthetic
+        internal fun create(value: String): AggregateExprAttr = AggregateExprAttr(value)
+    }
+}
+
+@JsonAutoDetect(fieldVisibility = Visibility.ANY)
+@JsonFormat(shape = JsonFormat.Shape.ARRAY)
+@JsonPropertyOrder("f0", "f1", "f2")
+class AggregateExprCast private constructor(f1: NumericType, f2: AggregateExpr) : AggregateExpr() {
+    private val f0: String = "Cast"
+    private val f1: NumericType = f1
+    private val f2: AggregateExpr = f2
+
+    override fun toString(): String {
+        return jsonMapper.writeValueAsString(this)
+    }
+
+    companion object {
+        @JvmSynthetic
+        internal fun create(f1: NumericType, f2: AggregateExpr): AggregateExprCast =
+            AggregateExprCast(f1, f2)
+    }
+}
+
+@JsonAutoDetect(fieldVisibility = Visibility.ANY)
+@JsonFormat(shape = JsonFormat.Shape.ARRAY)
+@JsonPropertyOrder("f0", "f1", "f2")
+class AggregateExprDatePart private constructor(f1: DateUnit, f2: AggregateExpr) : AggregateExpr() {
+    private val f0: String = "DatePart"
+    private val f1: DateUnit = f1
+    private val f2: AggregateExpr = f2
+
+    override fun toString(): String {
+        return jsonMapper.writeValueAsString(this)
+    }
+
+    companion object {
+        @JvmSynthetic
+        internal fun create(f1: DateUnit, f2: AggregateExpr): AggregateExprDatePart =
+            AggregateExprDatePart(f1, f2)
+    }
+}
+
+@JsonAutoDetect(fieldVisibility = Visibility.ANY)
+@JsonFormat(shape = JsonFormat.Shape.ARRAY)
+@JsonPropertyOrder("f0", "f1", "f2")
+class AggregateExprDateTrunc private constructor(f1: DateUnit, f2: AggregateExpr) :
+    AggregateExpr() {
+    private val f0: String = "DateTrunc"
+    private val f1: DateUnit = f1
+    private val f2: AggregateExpr = f2
+
+    override fun toString(): String {
+        return jsonMapper.writeValueAsString(this)
+    }
+
+    companion object {
+        @JvmSynthetic
+        internal fun create(f1: DateUnit, f2: AggregateExpr): AggregateExprDateTrunc =
+            AggregateExprDateTrunc(f1, f2)
+    }
+}
+
+@JsonAutoDetect(fieldVisibility = Visibility.ANY)
+@JsonFormat(shape = JsonFormat.Shape.ARRAY)
+@JsonPropertyOrder("f0", "f1", "f2")
+class AggregateExprDiv private constructor(f1: AggregateExprOperand, f2: AggregateExprOperand) :
+    AggregateExpr() {
+    private val f0: String = "Div"
+    private val f1: AggregateExprOperand = f1
+    private val f2: AggregateExprOperand = f2
+
+    override fun toString(): String {
+        return jsonMapper.writeValueAsString(this)
+    }
+
+    companion object {
+        @JvmSynthetic
+        internal fun create(f1: AggregateExprOperand, f2: AggregateExprOperand): AggregateExprDiv =
+            AggregateExprDiv(f1, f2)
+    }
+}
+
+@JsonAutoDetect(fieldVisibility = Visibility.ANY)
+@JsonFormat(shape = JsonFormat.Shape.ARRAY)
+@JsonPropertyOrder("f0", "f1", "f2")
+class AggregateExprGreatest
+private constructor(f1: AggregateExprOperand, f2: AggregateExprOperand) : AggregateExpr() {
+    private val f0: String = "Greatest"
+    private val f1: AggregateExprOperand = f1
+    private val f2: AggregateExprOperand = f2
+
+    override fun toString(): String {
+        return jsonMapper.writeValueAsString(this)
+    }
+
+    companion object {
+        @JvmSynthetic
+        internal fun create(
+            f1: AggregateExprOperand,
+            f2: AggregateExprOperand,
+        ): AggregateExprGreatest = AggregateExprGreatest(f1, f2)
+    }
+}
+
+@JsonAutoDetect(fieldVisibility = Visibility.ANY)
+@JsonFormat(shape = JsonFormat.Shape.ARRAY)
+@JsonPropertyOrder("f0", "f1", "f2")
+class AggregateExprLeast private constructor(f1: AggregateExprOperand, f2: AggregateExprOperand) :
+    AggregateExpr() {
+    private val f0: String = "Least"
+    private val f1: AggregateExprOperand = f1
+    private val f2: AggregateExprOperand = f2
+
+    override fun toString(): String {
+        return jsonMapper.writeValueAsString(this)
+    }
+
+    companion object {
+        @JvmSynthetic
+        internal fun create(
+            f1: AggregateExprOperand,
+            f2: AggregateExprOperand,
+        ): AggregateExprLeast = AggregateExprLeast(f1, f2)
+    }
+}
+
+@JsonAutoDetect(fieldVisibility = Visibility.ANY)
+@JsonFormat(shape = JsonFormat.Shape.ARRAY)
+@JsonPropertyOrder("f0", "f1", "f2")
+class AggregateExprMul private constructor(f1: AggregateExprOperand, f2: AggregateExprOperand) :
+    AggregateExpr() {
+    private val f0: String = "Mul"
+    private val f1: AggregateExprOperand = f1
+    private val f2: AggregateExprOperand = f2
+
+    override fun toString(): String {
+        return jsonMapper.writeValueAsString(this)
+    }
+
+    companion object {
+        @JvmSynthetic
+        internal fun create(f1: AggregateExprOperand, f2: AggregateExprOperand): AggregateExprMul =
+            AggregateExprMul(f1, f2)
+    }
+}
+
+@JsonDeserialize(using = AggregateExprOperand.Deserializer::class)
+sealed class AggregateExprOperand() {
+    companion object {
+        @JvmStatic
+        public fun literal(value: Number): AggregateExprOperandLiteral =
+            AggregateExprOperandLiteral.create(value)
+    }
+
+    class Deserializer : BaseDeserializer<AggregateExprOperand>(AggregateExprOperand::class) {
+        override fun ObjectCodec.deserialize(node: JsonNode): AggregateExprOperand {
+            return AggregateExprOperandRaw(JsonValue.fromJsonNode(node))
+        }
+    }
+}
+
+class AggregateExprOperandRaw internal constructor(value: JsonValue) : AggregateExprOperand() {
+    @JsonValueAnnotation private val value: JsonValue = value
+
+    override fun toString(): String {
+        return jsonMapper.writeValueAsString(value)
+    }
+}
+
+class AggregateExprOperandLiteral private constructor(value: Number) : AggregateExprOperand() {
+    @JsonValueAnnotation private val value: Number = value
+
+    override fun toString(): String {
+        return jsonMapper.writeValueAsString(value)
+    }
+
+    companion object {
+        @JvmSynthetic
+        internal fun create(value: Number): AggregateExprOperandLiteral =
+            AggregateExprOperandLiteral(value)
+    }
+}
+
+@JsonAutoDetect(fieldVisibility = Visibility.ANY)
+@JsonFormat(shape = JsonFormat.Shape.ARRAY)
+@JsonPropertyOrder("f0", "f1", "f2")
+class AggregateExprSub private constructor(f1: AggregateExprOperand, f2: AggregateExprOperand) :
+    AggregateExpr() {
+    private val f0: String = "Sub"
+    private val f1: AggregateExprOperand = f1
+    private val f2: AggregateExprOperand = f2
+
+    override fun toString(): String {
+        return jsonMapper.writeValueAsString(this)
+    }
+
+    companion object {
+        @JvmSynthetic
+        internal fun create(f1: AggregateExprOperand, f2: AggregateExprOperand): AggregateExprSub =
+            AggregateExprSub(f1, f2)
+    }
+}
+
+enum class DateUnit {
+    @JsonProperty("second") SECOND,
+    @JsonProperty("minute") MINUTE,
+    @JsonProperty("hour") HOUR,
+    @JsonProperty("day") DAY,
 }
 
 @JsonDeserialize(using = Expr.Deserializer::class)
@@ -1120,6 +1582,10 @@ sealed class GroupByFunction() {
         @JvmStatic
         public fun forEachUnique(attr: String): GroupByFunctionForEachUnique =
             GroupByFunctionForEachUnique.create(attr)
+
+        @JvmStatic
+        public fun aggregateExpr(value: AggregateExpr): GroupByFunctionAggregateExpr =
+            GroupByFunctionAggregateExpr.create(value)
     }
 
     class Deserializer : BaseDeserializer<GroupByFunction>(GroupByFunction::class) {
@@ -1134,6 +1600,20 @@ class GroupByFunctionRaw internal constructor(value: JsonValue) : GroupByFunctio
 
     override fun toString(): String {
         return jsonMapper.writeValueAsString(value)
+    }
+}
+
+class GroupByFunctionAggregateExpr private constructor(value: AggregateExpr) : GroupByFunction() {
+    @JsonValueAnnotation private val value: AggregateExpr = value
+
+    override fun toString(): String {
+        return jsonMapper.writeValueAsString(value)
+    }
+
+    companion object {
+        @JvmSynthetic
+        internal fun create(value: AggregateExpr): GroupByFunctionAggregateExpr =
+            GroupByFunctionAggregateExpr(value)
     }
 }
 
@@ -1153,6 +1633,12 @@ class GroupByFunctionForEachUnique private constructor(attr: String) : GroupByFu
         internal fun create(attr: String): GroupByFunctionForEachUnique =
             GroupByFunctionForEachUnique(attr)
     }
+}
+
+enum class NumericType {
+    @JsonProperty("int") INT,
+    @JsonProperty("uint") UINT,
+    @JsonProperty("float") FLOAT,
 }
 
 @JsonDeserialize(using = RankBy.Deserializer::class)
