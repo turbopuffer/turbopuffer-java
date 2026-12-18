@@ -29,6 +29,7 @@ private constructor(
     private val type: JsonField<String>,
     private val finishTime: JsonField<OffsetDateTime>,
     private val progress: JsonField<String>,
+    private val progressPercent: JsonField<Double>,
     private val result: JsonField<OperationResult>,
     private val additionalProperties: MutableMap<String, JsonValue>,
 ) {
@@ -45,10 +46,23 @@ private constructor(
         @ExcludeMissing
         finishTime: JsonField<OffsetDateTime> = JsonMissing.of(),
         @JsonProperty("progress") @ExcludeMissing progress: JsonField<String> = JsonMissing.of(),
+        @JsonProperty("progress_percent")
+        @ExcludeMissing
+        progressPercent: JsonField<Double> = JsonMissing.of(),
         @JsonProperty("result")
         @ExcludeMissing
         result: JsonField<OperationResult> = JsonMissing.of(),
-    ) : this(token, startTime, status, type, finishTime, progress, result, mutableMapOf())
+    ) : this(
+        token,
+        startTime,
+        status,
+        type,
+        finishTime,
+        progress,
+        progressPercent,
+        result,
+        mutableMapOf(),
+    )
 
     /**
      * The token to use when polling the operation.
@@ -98,6 +112,15 @@ private constructor(
      *   server responded with an unexpected value).
      */
     fun progress(): Optional<String> = progress.getOptional("progress")
+
+    /**
+     * An estimate of the percentage of work completed, from 0 to 100. Only some running operations
+     * report this field. Check `status` to determine whether the operation has finished.
+     *
+     * @throws TurbopufferInvalidDataException if the JSON field has an unexpected type (e.g. if the
+     *   server responded with an unexpected value).
+     */
+    fun progressPercent(): Optional<Double> = progressPercent.getOptional("progress_percent")
 
     /**
      * The result of the operation. Only included when polling a finished operation by token.
@@ -154,6 +177,15 @@ private constructor(
     @JsonProperty("progress") @ExcludeMissing fun _progress(): JsonField<String> = progress
 
     /**
+     * Returns the raw JSON value of [progressPercent].
+     *
+     * Unlike [progressPercent], this method doesn't throw if the JSON field has an unexpected type.
+     */
+    @JsonProperty("progress_percent")
+    @ExcludeMissing
+    fun _progressPercent(): JsonField<Double> = progressPercent
+
+    /**
      * Returns the raw JSON value of [result].
      *
      * Unlike [result], this method doesn't throw if the JSON field has an unexpected type.
@@ -197,6 +229,7 @@ private constructor(
         private var type: JsonField<String>? = null
         private var finishTime: JsonField<OffsetDateTime> = JsonMissing.of()
         private var progress: JsonField<String> = JsonMissing.of()
+        private var progressPercent: JsonField<Double> = JsonMissing.of()
         private var result: JsonField<OperationResult> = JsonMissing.of()
         private var additionalProperties: MutableMap<String, JsonValue> = mutableMapOf()
 
@@ -208,6 +241,7 @@ private constructor(
             type = operation.type
             finishTime = operation.finishTime
             progress = operation.progress
+            progressPercent = operation.progressPercent
             result = operation.result
             additionalProperties = operation.additionalProperties.toMutableMap()
         }
@@ -286,6 +320,25 @@ private constructor(
         fun progress(progress: JsonField<String>) = apply { this.progress = progress }
 
         /**
+         * An estimate of the percentage of work completed, from 0 to 100. Only some running
+         * operations report this field. Check `status` to determine whether the operation has
+         * finished.
+         */
+        fun progressPercent(progressPercent: Double) =
+            progressPercent(JsonField.of(progressPercent))
+
+        /**
+         * Sets [Builder.progressPercent] to an arbitrary JSON value.
+         *
+         * You should usually call [Builder.progressPercent] with a well-typed [Double] value
+         * instead. This method is primarily for setting the field to an undocumented or not yet
+         * supported value.
+         */
+        fun progressPercent(progressPercent: JsonField<Double>) = apply {
+            this.progressPercent = progressPercent
+        }
+
+        /**
          * The result of the operation. Only included when polling a finished operation by token.
          */
         fun result(result: OperationResult) = result(JsonField.of(result))
@@ -347,6 +400,7 @@ private constructor(
                 checkRequired("type", type),
                 finishTime,
                 progress,
+                progressPercent,
                 result,
                 additionalProperties.toMutableMap(),
             )
@@ -373,6 +427,7 @@ private constructor(
         type()
         finishTime()
         progress()
+        progressPercent()
         result().ifPresent { it.validate() }
         validated = true
     }
@@ -398,6 +453,7 @@ private constructor(
             (if (type.asKnown().isPresent) 1 else 0) +
             (if (finishTime.asKnown().isPresent) 1 else 0) +
             (if (progress.asKnown().isPresent) 1 else 0) +
+            (if (progressPercent.asKnown().isPresent) 1 else 0) +
             (result.asKnown().getOrNull()?.validity() ?: 0)
 
     /** The last recorded status. Finished operations may have succeeded or failed. */
@@ -549,6 +605,7 @@ private constructor(
             type == other.type &&
             finishTime == other.finishTime &&
             progress == other.progress &&
+            progressPercent == other.progressPercent &&
             result == other.result &&
             additionalProperties == other.additionalProperties
     }
@@ -561,6 +618,7 @@ private constructor(
             type,
             finishTime,
             progress,
+            progressPercent,
             result,
             additionalProperties,
         )
@@ -569,5 +627,5 @@ private constructor(
     override fun hashCode(): Int = hashCode
 
     override fun toString() =
-        "Operation{token=$token, startTime=$startTime, status=$status, type=$type, finishTime=$finishTime, progress=$progress, result=$result, additionalProperties=$additionalProperties}"
+        "Operation{token=$token, startTime=$startTime, status=$status, type=$type, finishTime=$finishTime, progress=$progress, progressPercent=$progressPercent, result=$result, additionalProperties=$additionalProperties}"
 }

@@ -252,6 +252,7 @@ private constructor(
         private val status: JsonValue,
         private val token: JsonField<String>,
         private val progress: JsonField<String>,
+        private val progressPercent: JsonField<Double>,
         private val type: JsonField<String>,
         private val additionalProperties: MutableMap<String, JsonValue>,
     ) {
@@ -266,8 +267,11 @@ private constructor(
             @JsonProperty("progress")
             @ExcludeMissing
             progress: JsonField<String> = JsonMissing.of(),
+            @JsonProperty("progress_percent")
+            @ExcludeMissing
+            progressPercent: JsonField<Double> = JsonMissing.of(),
             @JsonProperty("type") @ExcludeMissing type: JsonField<String> = JsonMissing.of(),
-        ) : this(startTime, status, token, progress, type, mutableMapOf())
+        ) : this(startTime, status, token, progress, progressPercent, type, mutableMapOf())
 
         /**
          * The time at which the operation started.
@@ -306,6 +310,15 @@ private constructor(
         fun progress(): Optional<String> = progress.getOptional("progress")
 
         /**
+         * A best-effort estimation of the percentage of work completed, from 0 to 100. May not be
+         * present.
+         *
+         * @throws TurbopufferInvalidDataException if the JSON field has an unexpected type (e.g. if
+         *   the server responded with an unexpected value).
+         */
+        fun progressPercent(): Optional<Double> = progressPercent.getOptional("progress_percent")
+
+        /**
          * The kind of operation identified by the token.
          *
          * @throws TurbopufferInvalidDataException if the JSON field has an unexpected type (e.g. if
@@ -335,6 +348,16 @@ private constructor(
          * Unlike [progress], this method doesn't throw if the JSON field has an unexpected type.
          */
         @JsonProperty("progress") @ExcludeMissing fun _progress(): JsonField<String> = progress
+
+        /**
+         * Returns the raw JSON value of [progressPercent].
+         *
+         * Unlike [progressPercent], this method doesn't throw if the JSON field has an unexpected
+         * type.
+         */
+        @JsonProperty("progress_percent")
+        @ExcludeMissing
+        fun _progressPercent(): JsonField<Double> = progressPercent
 
         /**
          * Returns the raw JSON value of [type].
@@ -375,6 +398,7 @@ private constructor(
             private var status: JsonValue = JsonValue.from("running")
             private var token: JsonField<String> = JsonMissing.of()
             private var progress: JsonField<String> = JsonMissing.of()
+            private var progressPercent: JsonField<Double> = JsonMissing.of()
             private var type: JsonField<String> = JsonMissing.of()
             private var additionalProperties: MutableMap<String, JsonValue> = mutableMapOf()
 
@@ -384,6 +408,7 @@ private constructor(
                 status = running.status
                 token = running.token
                 progress = running.progress
+                progressPercent = running.progressPercent
                 type = running.type
                 additionalProperties = running.additionalProperties.toMutableMap()
             }
@@ -443,6 +468,24 @@ private constructor(
              */
             fun progress(progress: JsonField<String>) = apply { this.progress = progress }
 
+            /**
+             * A best-effort estimation of the percentage of work completed, from 0 to 100. May not
+             * be present.
+             */
+            fun progressPercent(progressPercent: Double) =
+                progressPercent(JsonField.of(progressPercent))
+
+            /**
+             * Sets [Builder.progressPercent] to an arbitrary JSON value.
+             *
+             * You should usually call [Builder.progressPercent] with a well-typed [Double] value
+             * instead. This method is primarily for setting the field to an undocumented or not yet
+             * supported value.
+             */
+            fun progressPercent(progressPercent: JsonField<Double>) = apply {
+                this.progressPercent = progressPercent
+            }
+
             /** The kind of operation identified by the token. */
             fun type(type: String) = type(JsonField.of(type))
 
@@ -492,6 +535,7 @@ private constructor(
                     status,
                     token,
                     progress,
+                    progressPercent,
                     type,
                     additionalProperties.toMutableMap(),
                 )
@@ -521,6 +565,7 @@ private constructor(
             }
             token()
             progress()
+            progressPercent()
             type()
             validated = true
         }
@@ -545,6 +590,7 @@ private constructor(
                 status.let { if (it == JsonValue.from("running")) 1 else 0 } +
                 (if (token.asKnown().isPresent) 1 else 0) +
                 (if (progress.asKnown().isPresent) 1 else 0) +
+                (if (progressPercent.asKnown().isPresent) 1 else 0) +
                 (if (type.asKnown().isPresent) 1 else 0)
 
         override fun equals(other: Any?): Boolean {
@@ -557,18 +603,27 @@ private constructor(
                 status == other.status &&
                 token == other.token &&
                 progress == other.progress &&
+                progressPercent == other.progressPercent &&
                 type == other.type &&
                 additionalProperties == other.additionalProperties
         }
 
         private val hashCode: Int by lazy {
-            Objects.hash(startTime, status, token, progress, type, additionalProperties)
+            Objects.hash(
+                startTime,
+                status,
+                token,
+                progress,
+                progressPercent,
+                type,
+                additionalProperties,
+            )
         }
 
         override fun hashCode(): Int = hashCode
 
         override fun toString() =
-            "Running{startTime=$startTime, status=$status, token=$token, progress=$progress, type=$type, additionalProperties=$additionalProperties}"
+            "Running{startTime=$startTime, status=$status, token=$token, progress=$progress, progressPercent=$progressPercent, type=$type, additionalProperties=$additionalProperties}"
     }
 
     /** The copy has finished, successfully or not. */

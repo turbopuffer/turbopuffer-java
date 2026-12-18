@@ -22,6 +22,7 @@ internal class CopyFromNamespaceOperationTest {
                 .startTime(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
                 .token("token")
                 .progress("progress")
+                .progressPercent(0.0)
                 .type("type")
                 .build()
 
@@ -40,6 +41,7 @@ internal class CopyFromNamespaceOperationTest {
                     .startTime(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
                     .token("token")
                     .progress("progress")
+                    .progressPercent(0.0)
                     .type("type")
                     .build()
             )

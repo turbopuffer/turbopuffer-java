@@ -180,8 +180,8 @@ interface NamespaceService {
     ): NamespaceMultiQueryResponse
 
     /**
-     * Retrieve the current status of an asynchronous operation and its result once it finishes. See
-     * https://turbopuffer.com/docs/operations.
+     * Retrieve the current status of an asynchronous operation and its result once it finishes.
+     * Requires an API key with the `read` role. See https://turbopuffer.com/docs/operations.
      */
     fun operation(token: String): Operation = operation(token, NamespaceOperationParams.none())
 

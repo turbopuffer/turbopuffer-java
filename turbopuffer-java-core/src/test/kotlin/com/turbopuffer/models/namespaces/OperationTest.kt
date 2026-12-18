@@ -21,6 +21,7 @@ internal class OperationTest {
                 .type("type")
                 .finishTime(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
                 .progress("progress")
+                .progressPercent(0.0)
                 .result(
                     OperationResult.Success.builder()
                         .success(JsonValue.from(mapOf<String, Any>()))
@@ -36,6 +37,7 @@ internal class OperationTest {
         assertThat(operation.finishTime())
             .contains(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
         assertThat(operation.progress()).contains("progress")
+        assertThat(operation.progressPercent()).contains(0.0)
         assertThat(operation.result())
             .contains(
                 OperationResult.ofSuccess(
@@ -57,6 +59,7 @@ internal class OperationTest {
                 .type("type")
                 .finishTime(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
                 .progress("progress")
+                .progressPercent(0.0)
                 .result(
                     OperationResult.Success.builder()
                         .success(JsonValue.from(mapOf<String, Any>()))

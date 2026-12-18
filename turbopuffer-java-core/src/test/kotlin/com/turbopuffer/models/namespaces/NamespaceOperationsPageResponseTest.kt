@@ -24,6 +24,7 @@ internal class NamespaceOperationsPageResponseTest {
                         .type("type")
                         .finishTime(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
                         .progress("progress")
+                        .progressPercent(0.0)
                         .result(
                             OperationResult.Success.builder()
                                 .success(JsonValue.from(mapOf<String, Any>()))
@@ -43,6 +44,7 @@ internal class NamespaceOperationsPageResponseTest {
                     .type("type")
                     .finishTime(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
                     .progress("progress")
+                    .progressPercent(0.0)
                     .result(
                         OperationResult.Success.builder()
                             .success(JsonValue.from(mapOf<String, Any>()))
@@ -66,6 +68,7 @@ internal class NamespaceOperationsPageResponseTest {
                         .type("type")
                         .finishTime(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
                         .progress("progress")
+                        .progressPercent(0.0)
                         .result(
                             OperationResult.Success.builder()
                                 .success(JsonValue.from(mapOf<String, Any>()))
