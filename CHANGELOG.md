@@ -1,5 +1,12 @@
 # Changelog
 
+## [2.16.0](https://github.com/turbopuffer/turbopuffer-java/compare/v2.15.0...v2.16.0) (2026-12-18)
+
+
+### Features
+
+* tpuf-engine: report percentage progress in `copy_from_namespace` ([68ba93a](https://github.com/turbopuffer/turbopuffer-java/commit/68ba93a5176986c6450d277bb11d7169e3097c2f))
+
 ## [2.15.0](https://github.com/turbopuffer/turbopuffer-java/compare/v2.14.0...v2.15.0) (2026-12-17)
 
 
