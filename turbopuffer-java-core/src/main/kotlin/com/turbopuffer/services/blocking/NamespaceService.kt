@@ -22,6 +22,9 @@ import com.turbopuffer.models.namespaces.NamespaceMetadataParams
 import com.turbopuffer.models.namespaces.NamespaceMetadataPatch
 import com.turbopuffer.models.namespaces.NamespaceMultiQueryParams
 import com.turbopuffer.models.namespaces.NamespaceMultiQueryResponse
+import com.turbopuffer.models.namespaces.NamespaceOperationParams
+import com.turbopuffer.models.namespaces.NamespaceOperationsPage
+import com.turbopuffer.models.namespaces.NamespaceOperationsParams
 import com.turbopuffer.models.namespaces.NamespacePollCopyFromParams
 import com.turbopuffer.models.namespaces.NamespaceQueryParams
 import com.turbopuffer.models.namespaces.NamespaceQueryResponse
@@ -36,6 +39,7 @@ import com.turbopuffer.models.namespaces.NamespaceUpdateSchemaParams
 import com.turbopuffer.models.namespaces.NamespaceUpdateSchemaResponse
 import com.turbopuffer.models.namespaces.NamespaceWriteParams
 import com.turbopuffer.models.namespaces.NamespaceWriteResponse
+import com.turbopuffer.models.namespaces.Operation
 import java.util.function.Consumer
 
 interface NamespaceService {
@@ -171,6 +175,61 @@ interface NamespaceService {
         params: NamespaceMultiQueryParams,
         requestOptions: RequestOptions = RequestOptions.none(),
     ): NamespaceMultiQueryResponse
+
+    /**
+     * Retrieve the current status of an asynchronous operation and its result once it finishes.
+     * Requires an API key with the `read` role. See https://turbopuffer.com/docs/operations.
+     */
+    fun operation(token: String): Operation = operation(token, NamespaceOperationParams.none())
+
+    /** @see operation */
+    fun operation(
+        token: String,
+        params: NamespaceOperationParams = NamespaceOperationParams.none(),
+        requestOptions: RequestOptions = RequestOptions.none(),
+    ): Operation = operation(params.toBuilder().token(token).build(), requestOptions)
+
+    /** @see operation */
+    fun operation(
+        token: String,
+        params: NamespaceOperationParams = NamespaceOperationParams.none(),
+    ): Operation = operation(token, params, RequestOptions.none())
+
+    /** @see operation */
+    fun operation(
+        params: NamespaceOperationParams,
+        requestOptions: RequestOptions = RequestOptions.none(),
+    ): Operation
+
+    /** @see operation */
+    fun operation(params: NamespaceOperationParams): Operation =
+        operation(params, RequestOptions.none())
+
+    /** @see operation */
+    fun operation(token: String, requestOptions: RequestOptions): Operation =
+        operation(token, NamespaceOperationParams.none(), requestOptions)
+
+    /**
+     * List running and recently finished asynchronous operations in a namespace, ordered by start
+     * time. Requires an API key with admin permissions. The list omits the `result` field, even for
+     * finished operations. Poll an individual operation by token for its result.
+     */
+    fun operations(): NamespaceOperationsPage = operations(NamespaceOperationsParams.none())
+
+    /** @see operations */
+    fun operations(
+        params: NamespaceOperationsParams = NamespaceOperationsParams.none(),
+        requestOptions: RequestOptions = RequestOptions.none(),
+    ): NamespaceOperationsPage
+
+    /** @see operations */
+    fun operations(
+        params: NamespaceOperationsParams = NamespaceOperationsParams.none()
+    ): NamespaceOperationsPage = operations(params, RequestOptions.none())
+
+    /** @see operations */
+    fun operations(requestOptions: RequestOptions): NamespaceOperationsPage =
+        operations(NamespaceOperationsParams.none(), requestOptions)
 
     /**
      * Retrieve the current status of a copy operation. See
@@ -534,6 +593,73 @@ interface NamespaceService {
             params: NamespaceMultiQueryParams,
             requestOptions: RequestOptions = RequestOptions.none(),
         ): HttpResponseFor<NamespaceMultiQueryResponse>
+
+        /**
+         * Returns a raw HTTP response for `get /v1/namespaces/{namespace}/operations/{token}`, but
+         * is otherwise the same as [NamespaceService.operation].
+         */
+        @MustBeClosed
+        fun operation(token: String): HttpResponseFor<Operation> =
+            operation(token, NamespaceOperationParams.none())
+
+        /** @see operation */
+        @MustBeClosed
+        fun operation(
+            token: String,
+            params: NamespaceOperationParams = NamespaceOperationParams.none(),
+            requestOptions: RequestOptions = RequestOptions.none(),
+        ): HttpResponseFor<Operation> =
+            operation(params.toBuilder().token(token).build(), requestOptions)
+
+        /** @see operation */
+        @MustBeClosed
+        fun operation(
+            token: String,
+            params: NamespaceOperationParams = NamespaceOperationParams.none(),
+        ): HttpResponseFor<Operation> = operation(token, params, RequestOptions.none())
+
+        /** @see operation */
+        @MustBeClosed
+        fun operation(
+            params: NamespaceOperationParams,
+            requestOptions: RequestOptions = RequestOptions.none(),
+        ): HttpResponseFor<Operation>
+
+        /** @see operation */
+        @MustBeClosed
+        fun operation(params: NamespaceOperationParams): HttpResponseFor<Operation> =
+            operation(params, RequestOptions.none())
+
+        /** @see operation */
+        @MustBeClosed
+        fun operation(token: String, requestOptions: RequestOptions): HttpResponseFor<Operation> =
+            operation(token, NamespaceOperationParams.none(), requestOptions)
+
+        /**
+         * Returns a raw HTTP response for `get /v1/namespaces/{namespace}/operations`, but is
+         * otherwise the same as [NamespaceService.operations].
+         */
+        @MustBeClosed
+        fun operations(): HttpResponseFor<NamespaceOperationsPage> =
+            operations(NamespaceOperationsParams.none())
+
+        /** @see operations */
+        @MustBeClosed
+        fun operations(
+            params: NamespaceOperationsParams = NamespaceOperationsParams.none(),
+            requestOptions: RequestOptions = RequestOptions.none(),
+        ): HttpResponseFor<NamespaceOperationsPage>
+
+        /** @see operations */
+        @MustBeClosed
+        fun operations(
+            params: NamespaceOperationsParams = NamespaceOperationsParams.none()
+        ): HttpResponseFor<NamespaceOperationsPage> = operations(params, RequestOptions.none())
+
+        /** @see operations */
+        @MustBeClosed
+        fun operations(requestOptions: RequestOptions): HttpResponseFor<NamespaceOperationsPage> =
+            operations(NamespaceOperationsParams.none(), requestOptions)
 
         /**
          * Returns a raw HTTP response for `get

@@ -21,6 +21,9 @@ import com.turbopuffer.models.namespaces.NamespaceMetadataParams
 import com.turbopuffer.models.namespaces.NamespaceMetadataPatch
 import com.turbopuffer.models.namespaces.NamespaceMultiQueryParams
 import com.turbopuffer.models.namespaces.NamespaceMultiQueryResponse
+import com.turbopuffer.models.namespaces.NamespaceOperationParams
+import com.turbopuffer.models.namespaces.NamespaceOperationsPageAsync
+import com.turbopuffer.models.namespaces.NamespaceOperationsParams
 import com.turbopuffer.models.namespaces.NamespacePollCopyFromParams
 import com.turbopuffer.models.namespaces.NamespaceQueryParams
 import com.turbopuffer.models.namespaces.NamespaceQueryResponse
@@ -35,6 +38,7 @@ import com.turbopuffer.models.namespaces.NamespaceUpdateSchemaParams
 import com.turbopuffer.models.namespaces.NamespaceUpdateSchemaResponse
 import com.turbopuffer.models.namespaces.NamespaceWriteParams
 import com.turbopuffer.models.namespaces.NamespaceWriteResponse
+import com.turbopuffer.models.namespaces.Operation
 import java.util.concurrent.CompletableFuture
 import java.util.function.Consumer
 
@@ -180,6 +184,66 @@ interface NamespaceServiceAsync {
         params: NamespaceMultiQueryParams,
         requestOptions: RequestOptions = RequestOptions.none(),
     ): CompletableFuture<NamespaceMultiQueryResponse>
+
+    /**
+     * Retrieve the current status of an asynchronous operation and its result once it finishes.
+     * Requires an API key with the `read` role. See https://turbopuffer.com/docs/operations.
+     */
+    fun operation(token: String): CompletableFuture<Operation> =
+        operation(token, NamespaceOperationParams.none())
+
+    /** @see operation */
+    fun operation(
+        token: String,
+        params: NamespaceOperationParams = NamespaceOperationParams.none(),
+        requestOptions: RequestOptions = RequestOptions.none(),
+    ): CompletableFuture<Operation> =
+        operation(params.toBuilder().token(token).build(), requestOptions)
+
+    /** @see operation */
+    fun operation(
+        token: String,
+        params: NamespaceOperationParams = NamespaceOperationParams.none(),
+    ): CompletableFuture<Operation> = operation(token, params, RequestOptions.none())
+
+    /** @see operation */
+    fun operation(
+        params: NamespaceOperationParams,
+        requestOptions: RequestOptions = RequestOptions.none(),
+    ): CompletableFuture<Operation>
+
+    /** @see operation */
+    fun operation(params: NamespaceOperationParams): CompletableFuture<Operation> =
+        operation(params, RequestOptions.none())
+
+    /** @see operation */
+    fun operation(token: String, requestOptions: RequestOptions): CompletableFuture<Operation> =
+        operation(token, NamespaceOperationParams.none(), requestOptions)
+
+    /**
+     * List running and recently finished asynchronous operations in a namespace, ordered by start
+     * time. Requires an API key with admin permissions. The list omits the `result` field, even for
+     * finished operations. Poll an individual operation by token for its result.
+     */
+    fun operations(): CompletableFuture<NamespaceOperationsPageAsync> =
+        operations(NamespaceOperationsParams.none())
+
+    /** @see operations */
+    fun operations(
+        params: NamespaceOperationsParams = NamespaceOperationsParams.none(),
+        requestOptions: RequestOptions = RequestOptions.none(),
+    ): CompletableFuture<NamespaceOperationsPageAsync>
+
+    /** @see operations */
+    fun operations(
+        params: NamespaceOperationsParams = NamespaceOperationsParams.none()
+    ): CompletableFuture<NamespaceOperationsPageAsync> = operations(params, RequestOptions.none())
+
+    /** @see operations */
+    fun operations(
+        requestOptions: RequestOptions
+    ): CompletableFuture<NamespaceOperationsPageAsync> =
+        operations(NamespaceOperationsParams.none(), requestOptions)
 
     /**
      * Retrieve the current status of a copy operation. See
@@ -552,6 +616,71 @@ interface NamespaceServiceAsync {
             params: NamespaceMultiQueryParams,
             requestOptions: RequestOptions = RequestOptions.none(),
         ): CompletableFuture<HttpResponseFor<NamespaceMultiQueryResponse>>
+
+        /**
+         * Returns a raw HTTP response for `get /v1/namespaces/{namespace}/operations/{token}`, but
+         * is otherwise the same as [NamespaceServiceAsync.operation].
+         */
+        fun operation(token: String): CompletableFuture<HttpResponseFor<Operation>> =
+            operation(token, NamespaceOperationParams.none())
+
+        /** @see operation */
+        fun operation(
+            token: String,
+            params: NamespaceOperationParams = NamespaceOperationParams.none(),
+            requestOptions: RequestOptions = RequestOptions.none(),
+        ): CompletableFuture<HttpResponseFor<Operation>> =
+            operation(params.toBuilder().token(token).build(), requestOptions)
+
+        /** @see operation */
+        fun operation(
+            token: String,
+            params: NamespaceOperationParams = NamespaceOperationParams.none(),
+        ): CompletableFuture<HttpResponseFor<Operation>> =
+            operation(token, params, RequestOptions.none())
+
+        /** @see operation */
+        fun operation(
+            params: NamespaceOperationParams,
+            requestOptions: RequestOptions = RequestOptions.none(),
+        ): CompletableFuture<HttpResponseFor<Operation>>
+
+        /** @see operation */
+        fun operation(
+            params: NamespaceOperationParams
+        ): CompletableFuture<HttpResponseFor<Operation>> = operation(params, RequestOptions.none())
+
+        /** @see operation */
+        fun operation(
+            token: String,
+            requestOptions: RequestOptions,
+        ): CompletableFuture<HttpResponseFor<Operation>> =
+            operation(token, NamespaceOperationParams.none(), requestOptions)
+
+        /**
+         * Returns a raw HTTP response for `get /v1/namespaces/{namespace}/operations`, but is
+         * otherwise the same as [NamespaceServiceAsync.operations].
+         */
+        fun operations(): CompletableFuture<HttpResponseFor<NamespaceOperationsPageAsync>> =
+            operations(NamespaceOperationsParams.none())
+
+        /** @see operations */
+        fun operations(
+            params: NamespaceOperationsParams = NamespaceOperationsParams.none(),
+            requestOptions: RequestOptions = RequestOptions.none(),
+        ): CompletableFuture<HttpResponseFor<NamespaceOperationsPageAsync>>
+
+        /** @see operations */
+        fun operations(
+            params: NamespaceOperationsParams = NamespaceOperationsParams.none()
+        ): CompletableFuture<HttpResponseFor<NamespaceOperationsPageAsync>> =
+            operations(params, RequestOptions.none())
+
+        /** @see operations */
+        fun operations(
+            requestOptions: RequestOptions
+        ): CompletableFuture<HttpResponseFor<NamespaceOperationsPageAsync>> =
+            operations(NamespaceOperationsParams.none(), requestOptions)
 
         /**
          * Returns a raw HTTP response for `get
