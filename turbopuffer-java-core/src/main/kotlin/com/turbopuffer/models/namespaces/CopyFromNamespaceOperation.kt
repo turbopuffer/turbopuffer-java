@@ -298,7 +298,8 @@ private constructor(
         fun progress(): Optional<String> = progress.getOptional("progress")
 
         /**
-         * Percentage of work completed. May be absent.
+         * A best-effort estimation of the percentage of work completed, from 0 to 100. May not be
+         * present.
          *
          * @throws TurbopufferInvalidDataException if the JSON field has an unexpected type (e.g. if
          *   the server responded with an unexpected value).
@@ -417,7 +418,10 @@ private constructor(
              */
             fun progress(progress: JsonField<String>) = apply { this.progress = progress }
 
-            /** Percentage of work completed. May be absent. */
+            /**
+             * A best-effort estimation of the percentage of work completed, from 0 to 100. May not
+             * be present.
+             */
             fun progressPercent(progressPercent: Double) =
                 progressPercent(JsonField.of(progressPercent))
 
