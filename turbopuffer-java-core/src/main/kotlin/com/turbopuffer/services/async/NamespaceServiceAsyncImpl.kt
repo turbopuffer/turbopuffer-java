@@ -16,11 +16,11 @@ import com.turbopuffer.core.http.HttpResponseFor
 import com.turbopuffer.core.http.json
 import com.turbopuffer.core.http.parseable
 import com.turbopuffer.core.prepareAsync
-import com.turbopuffer.models.namespaces.CopyFromNamespaceCancellation
 import com.turbopuffer.models.namespaces.CopyFromNamespaceOperation
 import com.turbopuffer.models.namespaces.NamespaceBranchFromParams
 import com.turbopuffer.models.namespaces.NamespaceBranchFromResponse
 import com.turbopuffer.models.namespaces.NamespaceCancelCopyFromParams
+import com.turbopuffer.models.namespaces.NamespaceCancelOperationParams
 import com.turbopuffer.models.namespaces.NamespaceCopyFromParams
 import com.turbopuffer.models.namespaces.NamespaceCopyFromResponse
 import com.turbopuffer.models.namespaces.NamespaceDeleteAllParams
@@ -47,6 +47,7 @@ import com.turbopuffer.models.namespaces.NamespaceUpdateSchemaParams
 import com.turbopuffer.models.namespaces.NamespaceUpdateSchemaResponse
 import com.turbopuffer.models.namespaces.NamespaceWriteParams
 import com.turbopuffer.models.namespaces.NamespaceWriteResponse
+import com.turbopuffer.models.namespaces.OperationCancellation
 import java.util.concurrent.CompletableFuture
 import java.util.function.Consumer
 import kotlin.jvm.optionals.getOrNull
@@ -75,9 +76,16 @@ class NamespaceServiceAsyncImpl internal constructor(private val clientOptions: 
     override fun cancelCopyFrom(
         params: NamespaceCancelCopyFromParams,
         requestOptions: RequestOptions,
-    ): CompletableFuture<CopyFromNamespaceCancellation> =
+    ): CompletableFuture<OperationCancellation> =
         // delete /v1/namespaces/{namespace}/operations/{token}?stainless_overload=cancelCopyFrom
         withRawResponse().cancelCopyFrom(params, requestOptions).thenApply { it.parse() }
+
+    override fun cancelOperation(
+        params: NamespaceCancelOperationParams,
+        requestOptions: RequestOptions,
+    ): CompletableFuture<OperationCancellation> =
+        // delete /v1/namespaces/{namespace}/operations/{token}
+        withRawResponse().cancelOperation(params, requestOptions).thenApply { it.parse() }
 
     override fun copyFrom(
         params: NamespaceCopyFromParams,
@@ -237,13 +245,13 @@ class NamespaceServiceAsyncImpl internal constructor(private val clientOptions: 
                 }
         }
 
-        private val cancelCopyFromHandler: Handler<CopyFromNamespaceCancellation> =
-            jsonHandler<CopyFromNamespaceCancellation>(clientOptions.jsonMapper)
+        private val cancelCopyFromHandler: Handler<OperationCancellation> =
+            jsonHandler<OperationCancellation>(clientOptions.jsonMapper)
 
         override fun cancelCopyFrom(
             params: NamespaceCancelCopyFromParams,
             requestOptions: RequestOptions,
-        ): CompletableFuture<HttpResponseFor<CopyFromNamespaceCancellation>> {
+        ): CompletableFuture<HttpResponseFor<OperationCancellation>> {
             // We check here instead of in the params builder because this can be specified
             // positionally or in the params class.
             checkRequired("token", params.token().getOrNull())
@@ -275,6 +283,51 @@ class NamespaceServiceAsyncImpl internal constructor(private val clientOptions: 
                     errorHandler.handle(response).parseable {
                         response
                             .use { cancelCopyFromHandler.handle(it) }
+                            .also {
+                                if (requestOptions.responseValidation!!) {
+                                    it.validate()
+                                }
+                            }
+                    }
+                }
+        }
+
+        private val cancelOperationHandler: Handler<OperationCancellation> =
+            jsonHandler<OperationCancellation>(clientOptions.jsonMapper)
+
+        override fun cancelOperation(
+            params: NamespaceCancelOperationParams,
+            requestOptions: RequestOptions,
+        ): CompletableFuture<HttpResponseFor<OperationCancellation>> {
+            // We check here instead of in the params builder because this can be specified
+            // positionally or in the params class.
+            checkRequired("token", params.token().getOrNull())
+            val request =
+                HttpRequest.builder()
+                    .method(HttpMethod.DELETE)
+                    .baseUrl(clientOptions.baseUrl())
+                    .addPathSegments(
+                        "v1",
+                        "namespaces",
+                        checkRequired(
+                            "namespace",
+                            params._pathParam(0).ifBlank {
+                                clientOptions.defaultNamespace().getOrNull()
+                            },
+                        ),
+                        "operations",
+                        params._pathParam(1),
+                    )
+                    .apply { params._body().ifPresent { body(json(clientOptions.jsonMapper, it)) } }
+                    .build()
+                    .prepareAsync(clientOptions, params)
+            val requestOptions = requestOptions.applyDefaults(RequestOptions.from(clientOptions))
+            return request
+                .thenComposeAsync { clientOptions.httpClient.executeAsync(it, requestOptions) }
+                .thenApply { response ->
+                    errorHandler.handle(response).parseable {
+                        response
+                            .use { cancelOperationHandler.handle(it) }
                             .also {
                                 if (requestOptions.responseValidation!!) {
                                     it.validate()

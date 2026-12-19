@@ -9,6 +9,7 @@ import com.turbopuffer.models.namespaces.DistanceMetric
 import com.turbopuffer.models.namespaces.Encryption
 import com.turbopuffer.models.namespaces.NamespaceBranchFromParams
 import com.turbopuffer.models.namespaces.NamespaceCancelCopyFromParams
+import com.turbopuffer.models.namespaces.NamespaceCancelOperationParams
 import com.turbopuffer.models.namespaces.NamespaceCopyFromParams
 import com.turbopuffer.models.namespaces.NamespaceDeleteAllParams
 import com.turbopuffer.models.namespaces.NamespaceExplainQueryParams
@@ -58,7 +59,7 @@ internal class NamespaceServiceAsyncTest {
         val client = TurbopufferOkHttpClientAsync.builder().apiKey("tpuf_A1...").build()
         val namespaceServiceAsync = client.namespaces()
 
-        val copyFromNamespaceCancellationFuture =
+        val operationCancellationFuture =
             namespaceServiceAsync.cancelCopyFrom(
                 NamespaceCancelCopyFromParams.builder()
                     .namespace("namespace")
@@ -66,8 +67,26 @@ internal class NamespaceServiceAsyncTest {
                     .build()
             )
 
-        val copyFromNamespaceCancellation = copyFromNamespaceCancellationFuture.get()
-        copyFromNamespaceCancellation.validate()
+        val operationCancellation = operationCancellationFuture.get()
+        operationCancellation.validate()
+    }
+
+    @Disabled("Mock server tests are disabled")
+    @Test
+    fun cancelOperation() {
+        val client = TurbopufferOkHttpClientAsync.builder().apiKey("tpuf_A1...").build()
+        val namespaceServiceAsync = client.namespaces()
+
+        val operationCancellationFuture =
+            namespaceServiceAsync.cancelOperation(
+                NamespaceCancelOperationParams.builder()
+                    .namespace("namespace")
+                    .token("token")
+                    .build()
+            )
+
+        val operationCancellation = operationCancellationFuture.get()
+        operationCancellation.validate()
     }
 
     @Disabled("Mock server tests are disabled")

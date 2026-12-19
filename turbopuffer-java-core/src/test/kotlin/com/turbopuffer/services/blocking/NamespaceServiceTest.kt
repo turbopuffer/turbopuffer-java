@@ -9,6 +9,7 @@ import com.turbopuffer.models.namespaces.DistanceMetric
 import com.turbopuffer.models.namespaces.Encryption
 import com.turbopuffer.models.namespaces.NamespaceBranchFromParams
 import com.turbopuffer.models.namespaces.NamespaceCancelCopyFromParams
+import com.turbopuffer.models.namespaces.NamespaceCancelOperationParams
 import com.turbopuffer.models.namespaces.NamespaceCopyFromParams
 import com.turbopuffer.models.namespaces.NamespaceDeleteAllParams
 import com.turbopuffer.models.namespaces.NamespaceExplainQueryParams
@@ -57,7 +58,7 @@ internal class NamespaceServiceTest {
         val client = TurbopufferOkHttpClient.builder().apiKey("tpuf_A1...").build()
         val namespaceService = client.namespaces()
 
-        val copyFromNamespaceCancellation =
+        val operationCancellation =
             namespaceService.cancelCopyFrom(
                 NamespaceCancelCopyFromParams.builder()
                     .namespace("namespace")
@@ -65,7 +66,24 @@ internal class NamespaceServiceTest {
                     .build()
             )
 
-        copyFromNamespaceCancellation.validate()
+        operationCancellation.validate()
+    }
+
+    @Disabled("Mock server tests are disabled")
+    @Test
+    fun cancelOperation() {
+        val client = TurbopufferOkHttpClient.builder().apiKey("tpuf_A1...").build()
+        val namespaceService = client.namespaces()
+
+        val operationCancellation =
+            namespaceService.cancelOperation(
+                NamespaceCancelOperationParams.builder()
+                    .namespace("namespace")
+                    .token("token")
+                    .build()
+            )
+
+        operationCancellation.validate()
     }
 
     @Disabled("Mock server tests are disabled")

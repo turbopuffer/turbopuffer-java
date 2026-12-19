@@ -6,11 +6,11 @@ import com.google.errorprone.annotations.MustBeClosed
 import com.turbopuffer.core.ClientOptions
 import com.turbopuffer.core.RequestOptions
 import com.turbopuffer.core.http.HttpResponseFor
-import com.turbopuffer.models.namespaces.CopyFromNamespaceCancellation
 import com.turbopuffer.models.namespaces.CopyFromNamespaceOperation
 import com.turbopuffer.models.namespaces.NamespaceBranchFromParams
 import com.turbopuffer.models.namespaces.NamespaceBranchFromResponse
 import com.turbopuffer.models.namespaces.NamespaceCancelCopyFromParams
+import com.turbopuffer.models.namespaces.NamespaceCancelOperationParams
 import com.turbopuffer.models.namespaces.NamespaceCopyFromParams
 import com.turbopuffer.models.namespaces.NamespaceCopyFromResponse
 import com.turbopuffer.models.namespaces.NamespaceDeleteAllParams
@@ -38,6 +38,7 @@ import com.turbopuffer.models.namespaces.NamespaceUpdateSchemaParams
 import com.turbopuffer.models.namespaces.NamespaceUpdateSchemaResponse
 import com.turbopuffer.models.namespaces.NamespaceWriteParams
 import com.turbopuffer.models.namespaces.NamespaceWriteResponse
+import com.turbopuffer.models.namespaces.OperationCancellation
 import java.util.function.Consumer
 
 interface NamespaceService {
@@ -72,12 +73,12 @@ interface NamespaceService {
 
     /**
      * Request cancellation of an asynchronous copy. Only `copy_from_namespace` supports
-     * cancellation. Requires write access to the destination namespace. Poll with the same token to
-     * check the outcome. A cancelled copy has `result.error.status_code` set to 410. The copy can
-     * still succeed if it finishes before cancellation takes effect. Cancellation does not undo
-     * committed writes or their charges.
+     * cancellation currently. Requires write access to the destination namespace. Poll with the
+     * same token to check the outcome. A cancelled copy has `result.error.status_code` set to 410.
+     * The copy can still succeed if it finishes before cancellation takes effect. Cancellation does
+     * not undo committed writes or their charges.
      */
-    fun cancelCopyFrom(token: String): CopyFromNamespaceCancellation =
+    fun cancelCopyFrom(token: String): OperationCancellation =
         cancelCopyFrom(token, NamespaceCancelCopyFromParams.none())
 
     /** @see cancelCopyFrom */
@@ -85,31 +86,67 @@ interface NamespaceService {
         token: String,
         params: NamespaceCancelCopyFromParams = NamespaceCancelCopyFromParams.none(),
         requestOptions: RequestOptions = RequestOptions.none(),
-    ): CopyFromNamespaceCancellation =
+    ): OperationCancellation =
         cancelCopyFrom(params.toBuilder().token(token).build(), requestOptions)
 
     /** @see cancelCopyFrom */
     fun cancelCopyFrom(
         token: String,
         params: NamespaceCancelCopyFromParams = NamespaceCancelCopyFromParams.none(),
-    ): CopyFromNamespaceCancellation = cancelCopyFrom(token, params, RequestOptions.none())
+    ): OperationCancellation = cancelCopyFrom(token, params, RequestOptions.none())
 
     /** @see cancelCopyFrom */
     fun cancelCopyFrom(
         params: NamespaceCancelCopyFromParams,
         requestOptions: RequestOptions = RequestOptions.none(),
-    ): CopyFromNamespaceCancellation
+    ): OperationCancellation
 
     /** @see cancelCopyFrom */
-    fun cancelCopyFrom(params: NamespaceCancelCopyFromParams): CopyFromNamespaceCancellation =
+    fun cancelCopyFrom(params: NamespaceCancelCopyFromParams): OperationCancellation =
         cancelCopyFrom(params, RequestOptions.none())
 
     /** @see cancelCopyFrom */
-    fun cancelCopyFrom(
-        token: String,
-        requestOptions: RequestOptions,
-    ): CopyFromNamespaceCancellation =
+    fun cancelCopyFrom(token: String, requestOptions: RequestOptions): OperationCancellation =
         cancelCopyFrom(token, NamespaceCancelCopyFromParams.none(), requestOptions)
+
+    /**
+     * Request cancellation of an asynchronous operation. Requires write access to the namespace.
+     * Currently, only `copy_from_namespace` supports cancellation. Other operation types return
+     * HTTP 400. The operation can finish before cancellation takes effect. Poll with the same token
+     * until `status` is `finished`. If the operation was cancelled, `result.error.status_code`
+     * is 410. Cancellation does not undo committed writes or their charges. See
+     * https://turbopuffer.com/docs/api-overview#cancelling-an-operation.
+     */
+    fun cancelOperation(token: String): OperationCancellation =
+        cancelOperation(token, NamespaceCancelOperationParams.none())
+
+    /** @see cancelOperation */
+    fun cancelOperation(
+        token: String,
+        params: NamespaceCancelOperationParams = NamespaceCancelOperationParams.none(),
+        requestOptions: RequestOptions = RequestOptions.none(),
+    ): OperationCancellation =
+        cancelOperation(params.toBuilder().token(token).build(), requestOptions)
+
+    /** @see cancelOperation */
+    fun cancelOperation(
+        token: String,
+        params: NamespaceCancelOperationParams = NamespaceCancelOperationParams.none(),
+    ): OperationCancellation = cancelOperation(token, params, RequestOptions.none())
+
+    /** @see cancelOperation */
+    fun cancelOperation(
+        params: NamespaceCancelOperationParams,
+        requestOptions: RequestOptions = RequestOptions.none(),
+    ): OperationCancellation
+
+    /** @see cancelOperation */
+    fun cancelOperation(params: NamespaceCancelOperationParams): OperationCancellation =
+        cancelOperation(params, RequestOptions.none())
+
+    /** @see cancelOperation */
+    fun cancelOperation(token: String, requestOptions: RequestOptions): OperationCancellation =
+        cancelOperation(token, NamespaceCancelOperationParams.none(), requestOptions)
 
     /**
      * Copy all documents from another namespace into this one. See
@@ -448,7 +485,7 @@ interface NamespaceService {
          * otherwise the same as [NamespaceService.cancelCopyFrom].
          */
         @MustBeClosed
-        fun cancelCopyFrom(token: String): HttpResponseFor<CopyFromNamespaceCancellation> =
+        fun cancelCopyFrom(token: String): HttpResponseFor<OperationCancellation> =
             cancelCopyFrom(token, NamespaceCancelCopyFromParams.none())
 
         /** @see cancelCopyFrom */
@@ -457,7 +494,7 @@ interface NamespaceService {
             token: String,
             params: NamespaceCancelCopyFromParams = NamespaceCancelCopyFromParams.none(),
             requestOptions: RequestOptions = RequestOptions.none(),
-        ): HttpResponseFor<CopyFromNamespaceCancellation> =
+        ): HttpResponseFor<OperationCancellation> =
             cancelCopyFrom(params.toBuilder().token(token).build(), requestOptions)
 
         /** @see cancelCopyFrom */
@@ -465,7 +502,7 @@ interface NamespaceService {
         fun cancelCopyFrom(
             token: String,
             params: NamespaceCancelCopyFromParams = NamespaceCancelCopyFromParams.none(),
-        ): HttpResponseFor<CopyFromNamespaceCancellation> =
+        ): HttpResponseFor<OperationCancellation> =
             cancelCopyFrom(token, params, RequestOptions.none())
 
         /** @see cancelCopyFrom */
@@ -473,22 +510,67 @@ interface NamespaceService {
         fun cancelCopyFrom(
             params: NamespaceCancelCopyFromParams,
             requestOptions: RequestOptions = RequestOptions.none(),
-        ): HttpResponseFor<CopyFromNamespaceCancellation>
+        ): HttpResponseFor<OperationCancellation>
 
         /** @see cancelCopyFrom */
         @MustBeClosed
         fun cancelCopyFrom(
             params: NamespaceCancelCopyFromParams
-        ): HttpResponseFor<CopyFromNamespaceCancellation> =
-            cancelCopyFrom(params, RequestOptions.none())
+        ): HttpResponseFor<OperationCancellation> = cancelCopyFrom(params, RequestOptions.none())
 
         /** @see cancelCopyFrom */
         @MustBeClosed
         fun cancelCopyFrom(
             token: String,
             requestOptions: RequestOptions,
-        ): HttpResponseFor<CopyFromNamespaceCancellation> =
+        ): HttpResponseFor<OperationCancellation> =
             cancelCopyFrom(token, NamespaceCancelCopyFromParams.none(), requestOptions)
+
+        /**
+         * Returns a raw HTTP response for `delete /v1/namespaces/{namespace}/operations/{token}`,
+         * but is otherwise the same as [NamespaceService.cancelOperation].
+         */
+        @MustBeClosed
+        fun cancelOperation(token: String): HttpResponseFor<OperationCancellation> =
+            cancelOperation(token, NamespaceCancelOperationParams.none())
+
+        /** @see cancelOperation */
+        @MustBeClosed
+        fun cancelOperation(
+            token: String,
+            params: NamespaceCancelOperationParams = NamespaceCancelOperationParams.none(),
+            requestOptions: RequestOptions = RequestOptions.none(),
+        ): HttpResponseFor<OperationCancellation> =
+            cancelOperation(params.toBuilder().token(token).build(), requestOptions)
+
+        /** @see cancelOperation */
+        @MustBeClosed
+        fun cancelOperation(
+            token: String,
+            params: NamespaceCancelOperationParams = NamespaceCancelOperationParams.none(),
+        ): HttpResponseFor<OperationCancellation> =
+            cancelOperation(token, params, RequestOptions.none())
+
+        /** @see cancelOperation */
+        @MustBeClosed
+        fun cancelOperation(
+            params: NamespaceCancelOperationParams,
+            requestOptions: RequestOptions = RequestOptions.none(),
+        ): HttpResponseFor<OperationCancellation>
+
+        /** @see cancelOperation */
+        @MustBeClosed
+        fun cancelOperation(
+            params: NamespaceCancelOperationParams
+        ): HttpResponseFor<OperationCancellation> = cancelOperation(params, RequestOptions.none())
+
+        /** @see cancelOperation */
+        @MustBeClosed
+        fun cancelOperation(
+            token: String,
+            requestOptions: RequestOptions,
+        ): HttpResponseFor<OperationCancellation> =
+            cancelOperation(token, NamespaceCancelOperationParams.none(), requestOptions)
 
         /**
          * Returns a raw HTTP response for `post

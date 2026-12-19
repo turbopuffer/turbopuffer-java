@@ -12,11 +12,11 @@ import java.util.Optional
 import kotlin.jvm.optionals.getOrNull
 
 /**
- * Request cancellation of an asynchronous copy. Only `copy_from_namespace` supports cancellation.
- * Requires write access to the destination namespace. Poll with the same token to check the
- * outcome. A cancelled copy has `result.error.status_code` set to 410. The copy can still succeed
- * if it finishes before cancellation takes effect. Cancellation does not undo committed writes or
- * their charges.
+ * Request cancellation of an asynchronous copy. Only `copy_from_namespace` supports cancellation
+ * currently. Requires write access to the destination namespace. Poll with the same token to check
+ * the outcome. A cancelled copy has `result.error.status_code` set to 410. The copy can still
+ * succeed if it finishes before cancellation takes effect. Cancellation does not undo committed
+ * writes or their charges.
  */
 class NamespaceCancelCopyFromParams
 private constructor(

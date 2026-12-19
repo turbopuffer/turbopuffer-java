@@ -27,10 +27,10 @@ import java.util.Collections
 import java.util.Objects
 import java.util.Optional
 
-/** The response to a request to cancel a copy. */
-@JsonDeserialize(using = CopyFromNamespaceCancellation.Deserializer::class)
-@JsonSerialize(using = CopyFromNamespaceCancellation.Serializer::class)
-class CopyFromNamespaceCancellation
+/** The response to a request to cancel an asynchronous operation. */
+@JsonDeserialize(using = OperationCancellation.Deserializer::class)
+@JsonSerialize(using = OperationCancellation.Serializer::class)
+class OperationCancellation
 private constructor(
     private val accepted: Accepted? = null,
     private val finished: JsonValue? = null,
@@ -40,7 +40,7 @@ private constructor(
     /** The cancellation request was accepted (HTTP 202). */
     fun accepted(): Optional<Accepted> = Optional.ofNullable(accepted)
 
-    /** The copy had already finished (HTTP 200). */
+    /** The operation has already finished (HTTP 200). */
     fun finished(): Optional<JsonValue> = Optional.ofNullable(finished)
 
     fun isAccepted(): Boolean = accepted != null
@@ -50,7 +50,7 @@ private constructor(
     /** The cancellation request was accepted (HTTP 202). */
     fun asAccepted(): Accepted = accepted.getOrThrow("accepted")
 
-    /** The copy had already finished (HTTP 200). */
+    /** The operation has already finished (HTTP 200). */
     fun asFinished(): JsonValue = finished.getOrThrow("finished")
 
     fun _json(): Optional<JsonValue> = Optional.ofNullable(_json)
@@ -65,7 +65,7 @@ private constructor(
      * import com.turbopuffer.core.JsonValue;
      * import java.util.Optional;
      *
-     * Optional<String> result = copyFromNamespaceCancellation.accept(new CopyFromNamespaceCancellation.Visitor<Optional<String>>() {
+     * Optional<String> result = operationCancellation.accept(new OperationCancellation.Visitor<Optional<String>>() {
      *     @Override
      *     public Optional<String> visitAccepted(Accepted accepted) {
      *         return Optional.of(accepted.toString());
@@ -101,7 +101,7 @@ private constructor(
      * @throws TurbopufferInvalidDataException if any value type in this object doesn't match its
      *   expected type.
      */
-    fun validate(): CopyFromNamespaceCancellation = apply {
+    fun validate(): OperationCancellation = apply {
         if (validated) {
             return@apply
         }
@@ -157,7 +157,7 @@ private constructor(
             return true
         }
 
-        return other is CopyFromNamespaceCancellation &&
+        return other is OperationCancellation &&
             accepted == other.accepted &&
             finished == other.finished
     }
@@ -166,40 +166,38 @@ private constructor(
 
     override fun toString(): String =
         when {
-            accepted != null -> "CopyFromNamespaceCancellation{accepted=$accepted}"
-            finished != null -> "CopyFromNamespaceCancellation{finished=$finished}"
-            _json != null -> "CopyFromNamespaceCancellation{_unknown=$_json}"
-            else -> throw IllegalStateException("Invalid CopyFromNamespaceCancellation")
+            accepted != null -> "OperationCancellation{accepted=$accepted}"
+            finished != null -> "OperationCancellation{finished=$finished}"
+            _json != null -> "OperationCancellation{_unknown=$_json}"
+            else -> throw IllegalStateException("Invalid OperationCancellation")
         }
 
     companion object {
 
         /** The cancellation request was accepted (HTTP 202). */
-        @JvmStatic
-        fun ofAccepted(accepted: Accepted) = CopyFromNamespaceCancellation(accepted = accepted)
+        @JvmStatic fun ofAccepted(accepted: Accepted) = OperationCancellation(accepted = accepted)
 
-        /** The copy had already finished (HTTP 200). */
+        /** The operation has already finished (HTTP 200). */
         @JvmStatic
-        fun ofFinished() =
-            CopyFromNamespaceCancellation(finished = JsonValue.from(mapOf("status" to "OK")))
+        fun ofFinished() = OperationCancellation(finished = JsonValue.from(mapOf("status" to "OK")))
     }
 
     /**
-     * An interface that defines how to map each variant of [CopyFromNamespaceCancellation] to a
-     * value of type [T].
+     * An interface that defines how to map each variant of [OperationCancellation] to a value of
+     * type [T].
      */
     interface Visitor<out T> {
 
         /** The cancellation request was accepted (HTTP 202). */
         fun visitAccepted(accepted: Accepted): T
 
-        /** The copy had already finished (HTTP 200). */
+        /** The operation has already finished (HTTP 200). */
         fun visitFinished(finished: JsonValue): T
 
         /**
-         * Maps an unknown variant of [CopyFromNamespaceCancellation] to a value of type [T].
+         * Maps an unknown variant of [OperationCancellation] to a value of type [T].
          *
-         * An instance of [CopyFromNamespaceCancellation] can contain an unknown variant if it was
+         * An instance of [OperationCancellation] can contain an unknown variant if it was
          * deserialized from data that doesn't match any known variant. For example, if the SDK is
          * on an older version than the API, then the API may respond with new variants that the SDK
          * is unaware of.
@@ -207,23 +205,23 @@ private constructor(
          * @throws TurbopufferInvalidDataException in the default implementation.
          */
         fun unknown(json: JsonValue?): T {
-            throw TurbopufferInvalidDataException("Unknown CopyFromNamespaceCancellation: $json")
+            throw TurbopufferInvalidDataException("Unknown OperationCancellation: $json")
         }
     }
 
     internal class Deserializer :
-        BaseDeserializer<CopyFromNamespaceCancellation>(CopyFromNamespaceCancellation::class) {
+        BaseDeserializer<OperationCancellation>(OperationCancellation::class) {
 
-        override fun ObjectCodec.deserialize(node: JsonNode): CopyFromNamespaceCancellation {
+        override fun ObjectCodec.deserialize(node: JsonNode): OperationCancellation {
             val json = JsonValue.fromJsonNode(node)
 
             val bestMatches =
                 sequenceOf(
                         tryDeserialize(node, jacksonTypeRef<JsonValue>())
-                            ?.let { CopyFromNamespaceCancellation(finished = it, _json = json) }
+                            ?.let { OperationCancellation(finished = it, _json = json) }
                             ?.takeIf { it.isValid() },
                         tryDeserialize(node, jacksonTypeRef<Accepted>())?.let {
-                            CopyFromNamespaceCancellation(accepted = it, _json = json)
+                            OperationCancellation(accepted = it, _json = json)
                         },
                     )
                     .filterNotNull()
@@ -232,7 +230,7 @@ private constructor(
             return when (bestMatches.size) {
                 // This can happen if what we're deserializing is completely incompatible with all
                 // the possible variants (e.g. deserializing from boolean).
-                0 -> CopyFromNamespaceCancellation(_json = json)
+                0 -> OperationCancellation(_json = json)
                 1 -> bestMatches.single()
                 // If there's more than one match with the highest validity, then use the first
                 // completely valid match, or simply the first match if none are completely valid.
@@ -242,10 +240,10 @@ private constructor(
     }
 
     internal class Serializer :
-        BaseSerializer<CopyFromNamespaceCancellation>(CopyFromNamespaceCancellation::class) {
+        BaseSerializer<OperationCancellation>(OperationCancellation::class) {
 
         override fun serialize(
-            value: CopyFromNamespaceCancellation,
+            value: OperationCancellation,
             generator: JsonGenerator,
             provider: SerializerProvider,
         ) {
@@ -253,7 +251,7 @@ private constructor(
                 value.accepted != null -> generator.writeObject(value.accepted)
                 value.finished != null -> generator.writeObject(value.finished)
                 value._json != null -> generator.writeObject(value._json)
-                else -> throw IllegalStateException("Invalid CopyFromNamespaceCancellation")
+                else -> throw IllegalStateException("Invalid OperationCancellation")
             }
         }
     }
@@ -272,7 +270,7 @@ private constructor(
         ) : this(token, mutableMapOf())
 
         /**
-         * The original copy token. Use it to poll for the final result.
+         * The original operation token. Use it to poll for the final result.
          *
          * @throws TurbopufferInvalidDataException if the JSON field has an unexpected type or is
          *   unexpectedly missing or null (e.g. if the server responded with an unexpected value).
@@ -323,7 +321,7 @@ private constructor(
                 additionalProperties = accepted.additionalProperties.toMutableMap()
             }
 
-            /** The original copy token. Use it to poll for the final result. */
+            /** The original operation token. Use it to poll for the final result. */
             fun token(token: String) = token(JsonField.of(token))
 
             /**
