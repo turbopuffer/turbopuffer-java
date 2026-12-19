@@ -120,7 +120,9 @@ private constructor(
     fun includeAttributes(): Optional<IncludeAttributes> = body.includeAttributes()
 
     /**
-     * Limits the documents returned by a query.
+     * Limits the documents returned. Either a total, or an object that can also limit how many
+     * documents share the same attribute values. With a model `rerank_by`, sets how many candidates
+     * to retrieve before reranking.
      *
      * @throws TurbopufferInvalidDataException if the JSON field has an unexpected type (e.g. if the
      *   server responded with an unexpected value).
@@ -152,7 +154,7 @@ private constructor(
     fun _rankBy(): JsonField<RankBy> = body._rankBy()
 
     /**
-     * The number of results to return.
+     * Alias for `limit.total`. The number of results to return.
      *
      * @throws TurbopufferInvalidDataException if the JSON field has an unexpected type (e.g. if the
      *   server responded with an unexpected value).
@@ -160,7 +162,7 @@ private constructor(
     fun topK(): Optional<Long> = body.topK()
 
     /**
-     * The encoding to use for vectors in the response.
+     * The encoding to use for vectors in the response. Defaults to `float`.
      *
      * @throws TurbopufferInvalidDataException if the JSON field has an unexpected type (e.g. if the
      *   server responded with an unexpected value).
@@ -453,7 +455,11 @@ private constructor(
             body.includeAttributesOfStrings(strings)
         }
 
-        /** Limits the documents returned by a query. */
+        /**
+         * Limits the documents returned. Either a total, or an object that can also limit how many
+         * documents share the same attribute values. With a model `rerank_by`, sets how many
+         * candidates to retrieve before reranking.
+         */
         fun limit(limit: TopLevelLimit) = apply { body.limit(limit) }
 
         /**
@@ -484,7 +490,7 @@ private constructor(
         /** How to rank the documents in the namespace. */
         fun rankBy(rankBy: RankBy) = apply { body.rankBy(rankBy) }
 
-        /** The number of results to return. */
+        /** Alias for `limit.total`. The number of results to return. */
         fun topK(topK: Long) = apply { body.topK(topK) }
 
         /**
@@ -495,7 +501,7 @@ private constructor(
          */
         fun topK(topK: JsonField<Long>) = apply { body.topK(topK) }
 
-        /** The encoding to use for vectors in the response. */
+        /** The encoding to use for vectors in the response. Defaults to `float`. */
         fun vectorEncoding(vectorEncoding: VectorEncoding) = apply {
             body.vectorEncoding(vectorEncoding)
         }
@@ -806,7 +812,9 @@ private constructor(
             includeAttributes.getOptional("include_attributes")
 
         /**
-         * Limits the documents returned by a query.
+         * Limits the documents returned. Either a total, or an object that can also limit how many
+         * documents share the same attribute values. With a model `rerank_by`, sets how many
+         * candidates to retrieve before reranking.
          *
          * @throws TurbopufferInvalidDataException if the JSON field has an unexpected type (e.g. if
          *   the server responded with an unexpected value).
@@ -839,7 +847,7 @@ private constructor(
         @JsonProperty("rank_by") @ExcludeMissing fun _rankBy(): JsonField<RankBy> = rankBy
 
         /**
-         * The number of results to return.
+         * Alias for `limit.total`. The number of results to return.
          *
          * @throws TurbopufferInvalidDataException if the JSON field has an unexpected type (e.g. if
          *   the server responded with an unexpected value).
@@ -847,7 +855,7 @@ private constructor(
         fun topK(): Optional<Long> = topK.getOptional("top_k")
 
         /**
-         * The encoding to use for vectors in the response.
+         * The encoding to use for vectors in the response. Defaults to `float`.
          *
          * @throws TurbopufferInvalidDataException if the JSON field has an unexpected type (e.g. if
          *   the server responded with an unexpected value).
@@ -1176,7 +1184,11 @@ private constructor(
             fun includeAttributesOfStrings(strings: List<String>) =
                 includeAttributes(IncludeAttributes.ofStrings(strings))
 
-            /** Limits the documents returned by a query. */
+            /**
+             * Limits the documents returned. Either a total, or an object that can also limit how
+             * many documents share the same attribute values. With a model `rerank_by`, sets how
+             * many candidates to retrieve before reranking.
+             */
             fun limit(limit: TopLevelLimit) = limit(JsonField.of(limit))
 
             /**
@@ -1224,7 +1236,7 @@ private constructor(
              */
             fun rankBy(rankBy: JsonField<RankBy>) = apply { this.rankBy = rankBy }
 
-            /** The number of results to return. */
+            /** Alias for `limit.total`. The number of results to return. */
             fun topK(topK: Long) = topK(JsonField.of(topK))
 
             /**
@@ -1236,7 +1248,7 @@ private constructor(
              */
             fun topK(topK: JsonField<Long>) = apply { this.topK = topK }
 
-            /** The encoding to use for vectors in the response. */
+            /** The encoding to use for vectors in the response. Defaults to `float`. */
             fun vectorEncoding(vectorEncoding: VectorEncoding) =
                 vectorEncoding(JsonField.of(vectorEncoding))
 
@@ -2077,7 +2089,11 @@ private constructor(
         }
     }
 
-    /** Limits the documents returned by a query. */
+    /**
+     * Limits the documents returned. Either a total, or an object that can also limit how many
+     * documents share the same attribute values. With a model `rerank_by`, sets how many candidates
+     * to retrieve before reranking.
+     */
     @JsonDeserialize(using = Limit.Deserializer::class)
     @JsonSerialize(using = Limit.Serializer::class)
     class Limit
@@ -2087,6 +2103,7 @@ private constructor(
         private val _json: JsonValue? = null,
     ) {
 
+        /** Limits the total number of documents returned. */
         fun integer(): Optional<Long> = Optional.ofNullable(integer)
 
         /** Limits the documents returned by a query. */
@@ -2096,6 +2113,7 @@ private constructor(
 
         fun isLimit(): Boolean = limit != null
 
+        /** Limits the total number of documents returned. */
         fun asInteger(): Long = integer.getOrThrow("integer")
 
         /** Limits the documents returned by a query. */
@@ -2213,6 +2231,7 @@ private constructor(
 
         companion object {
 
+            /** Limits the total number of documents returned. */
             @JvmStatic fun ofInteger(integer: Long) = Limit(integer = integer)
 
             /** Limits the documents returned by a query. */
@@ -2222,6 +2241,7 @@ private constructor(
         /** An interface that defines how to map each variant of [Limit] to a value of type [T]. */
         interface Visitor<out T> {
 
+            /** Limits the total number of documents returned. */
             fun visitInteger(integer: Long): T
 
             /** Limits the documents returned by a query. */

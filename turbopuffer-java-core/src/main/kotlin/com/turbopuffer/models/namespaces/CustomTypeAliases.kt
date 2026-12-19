@@ -1,6 +1,7 @@
 package com.turbopuffer.models.namespaces
 
 import com.fasterxml.jackson.annotation.JsonCreator
+import com.turbopuffer.core.JsonString
 import com.turbopuffer.core.JsonValue
 
 typealias NamespaceSchemaResponse = Schema
@@ -86,8 +87,33 @@ class Row : LinkedHashMap<String, JsonValue> {
 
         @JvmSynthetic internal fun from(row: Row) = apply { attributes = LinkedHashMap(row) }
 
-        /** Adds a key-value pair to the row. */
-        fun put(key: String, value: Any?) = apply { attributes.put(key, JsonValue.from(value)) }
+        /**
+         * Adds a key-value pair to the row.
+         *
+         * A [FloatArray] for the `vector` key is sent as a base64 string of its little-endian f32
+         * bytes (see [Vectors.encode]), which is much smaller and faster to serialize than a list
+         * of numbers. A [FloatArray] for any other key is sent as an array of numbers, as `[]float`
+         * attributes require. Use [putVector] for other vector attributes.
+         */
+        fun put(key: String, value: Any?) = apply {
+            attributes.put(key, toJsonValue(value, base64 = key == VECTOR_KEY))
+        }
+
+        /**
+         * Sets the vector attribute [key] to [vector], sent as a base64 string of its little-endian
+         * f32 bytes (see [Vectors.encode]). Use this for vector attributes other than `vector`,
+         * which [put] encodes automatically. Don't use it for `[]float` attributes, which must be
+         * sent as arrays of numbers.
+         */
+        fun putVector(key: String, vector: FloatArray) = apply {
+            attributes.put(key, toJsonValue(vector, base64 = true))
+        }
+
+        /**
+         * Sets the row's `vector` attribute, sent as a base64 string of its little-endian f32 bytes
+         * (see [Vectors.encode]).
+         */
+        fun vector(vector: FloatArray) = putVector(VECTOR_KEY, vector)
 
         /** Adds all key-value pairs from the map to the row. */
         fun putAll(attributes: Map<String, Any?>) = apply {
@@ -139,10 +165,48 @@ class Columns : HashMap<String, List<JsonValue>> {
         @JvmSynthetic
         internal fun from(columns: Columns) = apply { attributes = LinkedHashMap(columns) }
 
-        /** Adds an entry for the given column to the [Columns]. */
+        /**
+         * Adds an entry for the given column to the [Columns].
+         *
+         * In the `vector` column, each [FloatArray] element is sent as a base64 string of its
+         * little-endian f32 bytes (see [Vectors.encode]), which is much smaller and faster to
+         * serialize than a list of numbers. In any other column, a [FloatArray] is sent as an array
+         * of numbers, as `[]float` attributes require. Use [putVectors] for other vector columns.
+         */
         fun put(key: String, value: List<Any?>) = apply {
-            attributes.put(key, value.map { JsonValue.from(it) })
+            attributes.put(key, value.map { toJsonValue(it, base64 = key == VECTOR_KEY) })
         }
+
+        /**
+         * Adds a column with one [FloatArray] per row. See [put] for how they're sent: as base64
+         * for the `vector` column, as arrays of numbers otherwise.
+         */
+        fun put(key: String, value: Array<FloatArray>) = put(key, value.asList())
+
+        /**
+         * Sets the vector column [key], one vector per row, each sent as a base64 string of its
+         * little-endian f32 bytes (see [Vectors.encode]). Use this for vector columns other than
+         * `vector`, which [put] encodes automatically. Don't use it for `[]float` attributes, which
+         * must be sent as arrays of numbers.
+         */
+        fun putVectors(key: String, vectors: List<FloatArray>) = apply {
+            attributes.put(key, vectors.map { toJsonValue(it, base64 = true) })
+        }
+
+        /** Like [putVectors], for an array of vectors. */
+        fun putVectors(key: String, vectors: Array<FloatArray>) = putVectors(key, vectors.asList())
+
+        /**
+         * Sets the `vector` column, one dense vector per row, each sent as a base64 string of its
+         * little-endian f32 bytes (see [Vectors.encode]).
+         */
+        fun vector(vectors: List<FloatArray>) = putVectors(VECTOR_KEY, vectors)
+
+        /**
+         * Sets the `vector` column, one dense vector per row, each sent as a base64 string of its
+         * little-endian f32 bytes (see [Vectors.encode]).
+         */
+        fun vector(vectors: Array<FloatArray>) = putVectors(VECTOR_KEY, vectors)
 
         /** Adds all the specified columns to the [Columns]. */
         fun putAll(attributes: Map<String, List<Any?>>) = apply {
@@ -159,3 +223,13 @@ class Columns : HashMap<String, List<JsonValue>> {
         fun build() = Columns(attributes)
     }
 }
+
+private const val VECTOR_KEY = "vector"
+
+/**
+ * Like [JsonValue.from], but sends a [FloatArray] as a base64 vector (see [Vectors.encode]) if
+ * [base64] is set.
+ */
+private fun toJsonValue(value: Any?, base64: Boolean): JsonValue =
+    if (base64 && value is FloatArray) JsonString.of(Vectors.encode(value))
+    else JsonValue.from(value)

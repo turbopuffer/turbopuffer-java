@@ -70,7 +70,7 @@ private constructor(
     )
 
     /**
-     * the approximate number of documents in the namespace.
+     * The approximate number of documents in the namespace.
      *
      * @throws TurbopufferInvalidDataException if the JSON field has an unexpected type or is
      *   unexpectedly missing or null (e.g. if the server responded with an unexpected value).
@@ -265,7 +265,7 @@ private constructor(
             additionalProperties = queryPerformance.additionalProperties.toMutableMap()
         }
 
-        /** the approximate number of documents in the namespace. */
+        /** The approximate number of documents in the namespace. */
         fun approxNamespaceSize(approxNamespaceSize: Long) =
             approxNamespaceSize(JsonField.of(approxNamespaceSize))
 

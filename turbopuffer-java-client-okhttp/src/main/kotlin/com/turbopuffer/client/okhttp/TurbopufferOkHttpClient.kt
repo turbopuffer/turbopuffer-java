@@ -101,7 +101,7 @@ class TurbopufferOkHttpClient private constructor() {
          *
          * If this is set, then [keepAliveDuration] must also be set.
          *
-         * If unset, then OkHttp's default is used.
+         * If unset, then up to 64 idle connections are kept for 5 minutes.
          */
         fun maxIdleConnections(maxIdleConnections: Int?) = apply {
             this.maxIdleConnections = maxIdleConnections
@@ -126,7 +126,7 @@ class TurbopufferOkHttpClient private constructor() {
          *
          * If this is set, then [maxIdleConnections] must also be set.
          *
-         * If unset, then OkHttp's default is used.
+         * If unset, then up to 64 idle connections are kept for 5 minutes.
          */
         fun keepAliveDuration(keepAliveDuration: Duration?) = apply {
             this.keepAliveDuration = keepAliveDuration
@@ -208,7 +208,10 @@ class TurbopufferOkHttpClient private constructor() {
          *
          * Defaults to a dedicated cached thread pool.
          *
-         * This class takes ownership of the executor and shuts it down, if possible, when closed.
+         * This class takes ownership of the executor. If it's an [ExecutorService], then it's shut
+         * down when this class is closed or, on Java 9+, garbage collected. To keep using an
+         * executor service elsewhere, pass `executorService::execute` instead, which is never shut
+         * down.
          */
         fun streamHandlerExecutor(streamHandlerExecutor: Executor) = apply {
             clientOptions.streamHandlerExecutor(streamHandlerExecutor)

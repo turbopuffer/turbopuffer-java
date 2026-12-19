@@ -9,7 +9,10 @@ import java.util.Objects
 import java.util.Optional
 import kotlin.jvm.optionals.getOrNull
 
-/** Retrieve the current status of a copy operation. */
+/**
+ * Retrieve the current status of a copy operation. See
+ * https://turbopuffer.com/docs/api-overview#asynchronous-requests.
+ */
 class NamespacePollCopyFromParams
 private constructor(
     private val namespace: String?,

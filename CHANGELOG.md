@@ -1,5 +1,44 @@
 # Changelog
 
+## [2.15.0](https://github.com/turbopuffer/turbopuffer-java/compare/v2.14.0...v2.15.0) (2026-12-17)
+
+
+### Features
+
+* docs: add an error responses page ([1ca209e](https://github.com/turbopuffer/turbopuffer-java/commit/1ca209e95a7ccaf9542d75772e8df927c8fcfec7))
+
+
+### Bug Fixes
+
+* shut down stream handler executors, including ones you pass in, once their client is garbage collected ([43cb9b3](https://github.com/turbopuffer/turbopuffer-java/commit/43cb9b34ccf7e2f8aa526a92717a14a0ef7c1400))
+
+## [2.14.0](https://github.com/turbopuffer/turbopuffer-java/compare/v2.13.0...v2.14.0) (2026-12-15)
+
+
+### Features
+
+* gzip request bodies when compression is enabled ([#270](https://github.com/turbopuffer/turbopuffer-java/issues/270)) ([3bbfa4c](https://github.com/turbopuffer/turbopuffer-java/commit/3bbfa4c9c9730b22cdbbb6ca6b0564ceaa4e434f))
+* send FloatArray vectors as base64 ([#269](https://github.com/turbopuffer/turbopuffer-java/issues/269)) ([ab8d90f](https://github.com/turbopuffer/turbopuffer-java/commit/ab8d90fea64d0d76b9bc48204b71f69e675be2e7))
+* spec: fill in and fix OpenAPI descriptions, and lint for missing ones ([2bd4512](https://github.com/turbopuffer/turbopuffer-java/commit/2bd4512cd917ec72e02b16360ae54e3218ee95c3))
+
+
+### Performance Improvements
+
+* default the OkHttp connection pool to 64 idle connections ([7b5107c](https://github.com/turbopuffer/turbopuffer-java/commit/7b5107cdcb88efa6f1e2975dccd43f7175cb0c71))
+
+
+### Documentation
+
+* fix query examples that don't compile ([#271](https://github.com/turbopuffer/turbopuffer-java/issues/271)) ([4e5a3e0](https://github.com/turbopuffer/turbopuffer-java/commit/4e5a3e0051f5d568bf37af7e51aa8c04957822c9))
+* fix write examples that don't compile ([#272](https://github.com/turbopuffer/turbopuffer-java/issues/272)) ([ca451e3](https://github.com/turbopuffer/turbopuffer-java/commit/ca451e3c85d3cc186ec72843aeed48b1b72f744a))
+
+## [2.13.0](https://github.com/turbopuffer/turbopuffer-java/compare/v2.12.0...v2.13.0) (2026-12-14)
+
+
+### Features
+
+* spec: add last_write_at, defaults, and the delete 404 ([cfe5cc1](https://github.com/turbopuffer/turbopuffer-java/commit/cfe5cc144ec33eb31c0f516febfae033933c4efa))
+
 ## [2.12.0](https://github.com/turbopuffer/turbopuffer-java/compare/v2.11.0...v2.12.0) (2026-10-28)
 
 

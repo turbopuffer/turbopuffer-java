@@ -13,12 +13,12 @@ internal class OperationErrorTest {
     fun create() {
         val operationError =
             OperationError.builder()
-                .detail(OperationError.Detail.builder().error("error").build())
+                .detail(OperationError.Detail.builder().error("error").helpUrl("help_url").build())
                 .statusCode(0L)
                 .build()
 
         assertThat(operationError.detail())
-            .isEqualTo(OperationError.Detail.builder().error("error").build())
+            .isEqualTo(OperationError.Detail.builder().error("error").helpUrl("help_url").build())
         assertThat(operationError.statusCode()).isEqualTo(0L)
     }
 
@@ -27,7 +27,7 @@ internal class OperationErrorTest {
         val jsonMapper = jsonMapper()
         val operationError =
             OperationError.builder()
-                .detail(OperationError.Detail.builder().error("error").build())
+                .detail(OperationError.Detail.builder().error("error").helpUrl("help_url").build())
                 .statusCode(0L)
                 .build()
 

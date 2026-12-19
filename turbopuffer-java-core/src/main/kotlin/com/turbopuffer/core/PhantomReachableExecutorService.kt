@@ -14,7 +14,9 @@ import java.util.concurrent.TimeUnit
 internal class PhantomReachableExecutorService(private val executorService: ExecutorService) :
     ExecutorService {
     init {
-        closeWhenPhantomReachable(this) { executorService.shutdown() }
+        // Use a bound reference rather than a lambda. A lambda would read `executorService` through
+        // `this`, which would keep `this` reachable and prevent the shutdown from ever running.
+        closeWhenPhantomReachable(this, executorService::shutdown)
     }
 
     override fun execute(command: Runnable) = executorService.execute(command)

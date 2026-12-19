@@ -30,7 +30,7 @@ import java.util.Objects
 import java.util.Optional
 import kotlin.jvm.optionals.getOrNull
 
-/** Metadata about a namespace. */
+/** Metadata about a namespace: its schema, size, timestamps, index status, and configuration. */
 class NamespaceMetadata
 @JsonCreator(mode = JsonCreator.Mode.DISABLED)
 private constructor(
@@ -41,6 +41,7 @@ private constructor(
     private val index: JsonField<Index>,
     private val schema: JsonField<Schema>,
     private val updatedAt: JsonField<OffsetDateTime>,
+    private val lastWriteAt: JsonField<OffsetDateTime>,
     private val pinning: JsonField<Pinning>,
     private val readOnly: JsonField<Boolean>,
     private val sharding: JsonField<ShardingConfig>,
@@ -66,6 +67,9 @@ private constructor(
         @JsonProperty("updated_at")
         @ExcludeMissing
         updatedAt: JsonField<OffsetDateTime> = JsonMissing.of(),
+        @JsonProperty("last_write_at")
+        @ExcludeMissing
+        lastWriteAt: JsonField<OffsetDateTime> = JsonMissing.of(),
         @JsonProperty("pinning") @ExcludeMissing pinning: JsonField<Pinning> = JsonMissing.of(),
         @JsonProperty("read_only") @ExcludeMissing readOnly: JsonField<Boolean> = JsonMissing.of(),
         @JsonProperty("sharding")
@@ -79,6 +83,7 @@ private constructor(
         index,
         schema,
         updatedAt,
+        lastWriteAt,
         pinning,
         readOnly,
         sharding,
@@ -134,12 +139,20 @@ private constructor(
     fun schema(): Schema = schema.getRequired("schema")
 
     /**
-     * The timestamp when the namespace was last modified by a write operation.
+     * The timestamp of the last write or schema change to the namespace, whichever is later.
      *
      * @throws TurbopufferInvalidDataException if the JSON field has an unexpected type or is
      *   unexpectedly missing or null (e.g. if the server responded with an unexpected value).
      */
     fun updatedAt(): OffsetDateTime = updatedAt.getRequired("updated_at")
+
+    /**
+     * The timestamp of the last write to the namespace.
+     *
+     * @throws TurbopufferInvalidDataException if the JSON field has an unexpected type (e.g. if the
+     *   server responded with an unexpected value).
+     */
+    fun lastWriteAt(): Optional<OffsetDateTime> = lastWriteAt.getOptional("last_write_at")
 
     /**
      * Configuration for namespace pinning, along with the current status of the pinned namespace.
@@ -229,6 +242,15 @@ private constructor(
     fun _updatedAt(): JsonField<OffsetDateTime> = updatedAt
 
     /**
+     * Returns the raw JSON value of [lastWriteAt].
+     *
+     * Unlike [lastWriteAt], this method doesn't throw if the JSON field has an unexpected type.
+     */
+    @JsonProperty("last_write_at")
+    @ExcludeMissing
+    fun _lastWriteAt(): JsonField<OffsetDateTime> = lastWriteAt
+
+    /**
      * Returns the raw JSON value of [pinning].
      *
      * Unlike [pinning], this method doesn't throw if the JSON field has an unexpected type.
@@ -290,6 +312,7 @@ private constructor(
         private var index: JsonField<Index>? = null
         private var schema: JsonField<Schema>? = null
         private var updatedAt: JsonField<OffsetDateTime>? = null
+        private var lastWriteAt: JsonField<OffsetDateTime> = JsonMissing.of()
         private var pinning: JsonField<Pinning> = JsonMissing.of()
         private var readOnly: JsonField<Boolean> = JsonMissing.of()
         private var sharding: JsonField<ShardingConfig> = JsonMissing.of()
@@ -304,6 +327,7 @@ private constructor(
             index = namespaceMetadata.index
             schema = namespaceMetadata.schema
             updatedAt = namespaceMetadata.updatedAt
+            lastWriteAt = namespaceMetadata.lastWriteAt
             pinning = namespaceMetadata.pinning
             readOnly = namespaceMetadata.readOnly
             sharding = namespaceMetadata.sharding
@@ -398,7 +422,9 @@ private constructor(
          */
         fun schema(schema: JsonField<Schema>) = apply { this.schema = schema }
 
-        /** The timestamp when the namespace was last modified by a write operation. */
+        /**
+         * The timestamp of the last write or schema change to the namespace, whichever is later.
+         */
         fun updatedAt(updatedAt: OffsetDateTime) = updatedAt(JsonField.of(updatedAt))
 
         /**
@@ -409,6 +435,20 @@ private constructor(
          * supported value.
          */
         fun updatedAt(updatedAt: JsonField<OffsetDateTime>) = apply { this.updatedAt = updatedAt }
+
+        /** The timestamp of the last write to the namespace. */
+        fun lastWriteAt(lastWriteAt: OffsetDateTime) = lastWriteAt(JsonField.of(lastWriteAt))
+
+        /**
+         * Sets [Builder.lastWriteAt] to an arbitrary JSON value.
+         *
+         * You should usually call [Builder.lastWriteAt] with a well-typed [OffsetDateTime] value
+         * instead. This method is primarily for setting the field to an undocumented or not yet
+         * supported value.
+         */
+        fun lastWriteAt(lastWriteAt: JsonField<OffsetDateTime>) = apply {
+            this.lastWriteAt = lastWriteAt
+        }
 
         /**
          * Configuration for namespace pinning, along with the current status of the pinned
@@ -499,6 +539,7 @@ private constructor(
                 checkRequired("index", index),
                 checkRequired("schema", schema),
                 checkRequired("updatedAt", updatedAt),
+                lastWriteAt,
                 pinning,
                 readOnly,
                 sharding,
@@ -528,6 +569,7 @@ private constructor(
         index().validate()
         schema().validate()
         updatedAt()
+        lastWriteAt()
         pinning().ifPresent { it.validate() }
         readOnly()
         sharding().ifPresent { it.validate() }
@@ -556,6 +598,7 @@ private constructor(
             (index.asKnown().getOrNull()?.validity() ?: 0) +
             (schema.asKnown().getOrNull()?.validity() ?: 0) +
             (if (updatedAt.asKnown().isPresent) 1 else 0) +
+            (if (lastWriteAt.asKnown().isPresent) 1 else 0) +
             (pinning.asKnown().getOrNull()?.validity() ?: 0) +
             (if (readOnly.asKnown().isPresent) 1 else 0) +
             (sharding.asKnown().getOrNull()?.validity() ?: 0)
@@ -1700,6 +1743,7 @@ private constructor(
             index == other.index &&
             schema == other.schema &&
             updatedAt == other.updatedAt &&
+            lastWriteAt == other.lastWriteAt &&
             pinning == other.pinning &&
             readOnly == other.readOnly &&
             sharding == other.sharding &&
@@ -1715,6 +1759,7 @@ private constructor(
             index,
             schema,
             updatedAt,
+            lastWriteAt,
             pinning,
             readOnly,
             sharding,
@@ -1725,5 +1770,5 @@ private constructor(
     override fun hashCode(): Int = hashCode
 
     override fun toString() =
-        "NamespaceMetadata{approxLogicalBytes=$approxLogicalBytes, approxRowCount=$approxRowCount, createdAt=$createdAt, encryption=$encryption, index=$index, schema=$schema, updatedAt=$updatedAt, pinning=$pinning, readOnly=$readOnly, sharding=$sharding, additionalProperties=$additionalProperties}"
+        "NamespaceMetadata{approxLogicalBytes=$approxLogicalBytes, approxRowCount=$approxRowCount, createdAt=$createdAt, encryption=$encryption, index=$index, schema=$schema, updatedAt=$updatedAt, lastWriteAt=$lastWriteAt, pinning=$pinning, readOnly=$readOnly, sharding=$sharding, additionalProperties=$additionalProperties}"
 }
