@@ -319,7 +319,7 @@ private constructor(
         fun progressPercent(): Optional<Double> = progressPercent.getOptional("progress_percent")
 
         /**
-         * The kind of operation identified by the token.
+         * The kind of operation. Always copy_from_namespace for copies.
          *
          * @throws TurbopufferInvalidDataException if the JSON field has an unexpected type (e.g. if
          *   the server responded with an unexpected value).
@@ -486,7 +486,7 @@ private constructor(
                 this.progressPercent = progressPercent
             }
 
-            /** The kind of operation identified by the token. */
+            /** The kind of operation. Always copy_from_namespace for copies. */
             fun type(type: String) = type(JsonField.of(type))
 
             /**
@@ -699,7 +699,7 @@ private constructor(
         fun token(): Optional<String> = token.getOptional("token")
 
         /**
-         * The kind of operation identified by the token.
+         * The kind of operation. Always copy_from_namespace for copies.
          *
          * @throws TurbopufferInvalidDataException if the JSON field has an unexpected type (e.g. if
          *   the server responded with an unexpected value).
@@ -877,7 +877,7 @@ private constructor(
              */
             fun token(token: JsonField<String>) = apply { this.token = token }
 
-            /** The kind of operation identified by the token. */
+            /** The kind of operation. Always copy_from_namespace for copies. */
             fun type(type: String) = type(JsonField.of(type))
 
             /**

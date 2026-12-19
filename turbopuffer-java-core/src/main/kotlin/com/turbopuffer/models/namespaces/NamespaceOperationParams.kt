@@ -10,8 +10,9 @@ import java.util.Optional
 import kotlin.jvm.optionals.getOrNull
 
 /**
- * Retrieve the current status of an asynchronous operation and its result once it finishes.
- * Requires an API key with the `read` role. See https://turbopuffer.com/docs/operations.
+ * Retrieve the current status of an asynchronous operation, including the result of finished
+ * operations. Requires an API key with the `read` role. See
+ * https://turbopuffer.com/docs/operations.
  */
 class NamespaceOperationParams
 private constructor(

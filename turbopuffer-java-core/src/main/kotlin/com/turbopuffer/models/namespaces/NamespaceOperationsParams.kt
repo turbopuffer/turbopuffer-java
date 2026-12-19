@@ -11,8 +11,8 @@ import kotlin.jvm.optionals.getOrNull
 
 /**
  * List running and recently finished asynchronous operations in a namespace, ordered by start time.
- * Requires an API key with admin permissions. The list omits the `result` field, even for finished
- * operations. Poll an individual operation by token for its result.
+ * Requires an API key with admin permissions. The list omits the `result` field, poll a finished
+ * operation by token for its result.
  */
 class NamespaceOperationsParams
 private constructor(

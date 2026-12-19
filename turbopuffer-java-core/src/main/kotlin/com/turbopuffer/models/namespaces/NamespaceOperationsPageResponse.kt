@@ -46,7 +46,7 @@ private constructor(
     fun nextCursor(): Optional<String> = nextCursor.getOptional("next_cursor")
 
     /**
-     * The operations on this page, in ascending order of start time.
+     * The operations on this page, in order of start time.
      *
      * @throws TurbopufferInvalidDataException if the JSON field has an unexpected type or is
      *   unexpectedly missing or null (e.g. if the server responded with an unexpected value).
@@ -127,7 +127,7 @@ private constructor(
          */
         fun nextCursor(nextCursor: JsonField<String>) = apply { this.nextCursor = nextCursor }
 
-        /** The operations on this page, in ascending order of start time. */
+        /** The operations on this page, in order of start time. */
         fun operations(operations: List<Operation>) = operations(JsonField.of(operations))
 
         /**

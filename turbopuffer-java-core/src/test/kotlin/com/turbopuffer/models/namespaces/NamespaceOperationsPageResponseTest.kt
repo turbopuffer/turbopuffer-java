@@ -19,7 +19,6 @@ internal class NamespaceOperationsPageResponseTest {
                 .addOperation(
                     Operation.builder()
                         .token("token")
-                        .startTime(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
                         .status(Operation.Status.RUNNING)
                         .type("type")
                         .finishTime(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
@@ -30,6 +29,7 @@ internal class NamespaceOperationsPageResponseTest {
                                 .success(JsonValue.from(mapOf<String, Any>()))
                                 .build()
                         )
+                        .startTime(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
                         .build()
                 )
                 .build()
@@ -39,7 +39,6 @@ internal class NamespaceOperationsPageResponseTest {
             .containsExactly(
                 Operation.builder()
                     .token("token")
-                    .startTime(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
                     .status(Operation.Status.RUNNING)
                     .type("type")
                     .finishTime(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
@@ -50,6 +49,7 @@ internal class NamespaceOperationsPageResponseTest {
                             .success(JsonValue.from(mapOf<String, Any>()))
                             .build()
                     )
+                    .startTime(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
                     .build()
             )
     }
@@ -63,7 +63,6 @@ internal class NamespaceOperationsPageResponseTest {
                 .addOperation(
                     Operation.builder()
                         .token("token")
-                        .startTime(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
                         .status(Operation.Status.RUNNING)
                         .type("type")
                         .finishTime(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
@@ -74,6 +73,7 @@ internal class NamespaceOperationsPageResponseTest {
                                 .success(JsonValue.from(mapOf<String, Any>()))
                                 .build()
                         )
+                        .startTime(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
                         .build()
                 )
                 .build()

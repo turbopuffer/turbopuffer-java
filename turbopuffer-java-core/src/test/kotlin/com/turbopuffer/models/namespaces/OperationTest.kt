@@ -16,7 +16,6 @@ internal class OperationTest {
         val operation =
             Operation.builder()
                 .token("token")
-                .startTime(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
                 .status(Operation.Status.RUNNING)
                 .type("type")
                 .finishTime(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
@@ -27,11 +26,10 @@ internal class OperationTest {
                         .success(JsonValue.from(mapOf<String, Any>()))
                         .build()
                 )
+                .startTime(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
                 .build()
 
         assertThat(operation.token()).isEqualTo("token")
-        assertThat(operation.startTime())
-            .isEqualTo(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
         assertThat(operation.status()).isEqualTo(Operation.Status.RUNNING)
         assertThat(operation.type()).isEqualTo("type")
         assertThat(operation.finishTime())
@@ -46,6 +44,7 @@ internal class OperationTest {
                         .build()
                 )
             )
+        assertThat(operation.startTime()).contains(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
     }
 
     @Test
@@ -54,7 +53,6 @@ internal class OperationTest {
         val operation =
             Operation.builder()
                 .token("token")
-                .startTime(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
                 .status(Operation.Status.RUNNING)
                 .type("type")
                 .finishTime(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
@@ -65,6 +63,7 @@ internal class OperationTest {
                         .success(JsonValue.from(mapOf<String, Any>()))
                         .build()
                 )
+                .startTime(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
                 .build()
 
         val roundtrippedOperation =
