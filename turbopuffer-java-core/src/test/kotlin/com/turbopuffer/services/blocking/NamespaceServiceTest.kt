@@ -8,6 +8,7 @@ import com.turbopuffer.models.namespaces.Columns
 import com.turbopuffer.models.namespaces.DistanceMetric
 import com.turbopuffer.models.namespaces.Encryption
 import com.turbopuffer.models.namespaces.NamespaceBranchFromParams
+import com.turbopuffer.models.namespaces.NamespaceCancelCopyFromParams
 import com.turbopuffer.models.namespaces.NamespaceCopyFromParams
 import com.turbopuffer.models.namespaces.NamespaceDeleteAllParams
 import com.turbopuffer.models.namespaces.NamespaceExplainQueryParams
@@ -48,6 +49,23 @@ internal class NamespaceServiceTest {
             )
 
         response.validate()
+    }
+
+    @Disabled("Mock server tests are disabled")
+    @Test
+    fun cancelCopyFrom() {
+        val client = TurbopufferOkHttpClient.builder().apiKey("tpuf_A1...").build()
+        val namespaceService = client.namespaces()
+
+        val copyFromNamespaceCancellation =
+            namespaceService.cancelCopyFrom(
+                NamespaceCancelCopyFromParams.builder()
+                    .namespace("namespace")
+                    .token("token")
+                    .build()
+            )
+
+        copyFromNamespaceCancellation.validate()
     }
 
     @Disabled("Mock server tests are disabled")
