@@ -15,9 +15,9 @@ import kotlin.jvm.optionals.getOrNull
  * Request cancellation of an asynchronous operation. Requires write access to the namespace.
  * Currently, only `copy_from_namespace` supports cancellation. Other operation types return
  * HTTP 400. The operation can finish before cancellation takes effect. Poll with the same token
- * until `status` is `finished`. If the operation was cancelled, `result.error.status_code` is 410.
+ * until `status` is `finished`. If the operation was canceled, `result.error.status_code` is 410.
  * Cancellation does not undo committed writes or their charges. See
- * https://turbopuffer.com/docs/api-overview#cancelling-an-operation.
+ * https://turbopuffer.com/docs/api-overview#canceling-an-operation.
  */
 class NamespaceCancelOperationParams
 private constructor(
