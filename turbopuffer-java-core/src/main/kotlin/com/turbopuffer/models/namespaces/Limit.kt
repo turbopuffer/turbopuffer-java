@@ -24,6 +24,7 @@ class Limit
 @JsonCreator(mode = JsonCreator.Mode.DISABLED)
 private constructor(
     private val total: JsonField<Long>,
+    private val maxDistance: JsonField<Double>,
     private val per: JsonField<Per>,
     private val additionalProperties: MutableMap<String, JsonValue>,
 ) {
@@ -31,8 +32,11 @@ private constructor(
     @JsonCreator
     private constructor(
         @JsonProperty("total") @ExcludeMissing total: JsonField<Long> = JsonMissing.of(),
+        @JsonProperty("max_distance")
+        @ExcludeMissing
+        maxDistance: JsonField<Double> = JsonMissing.of(),
         @JsonProperty("per") @ExcludeMissing per: JsonField<Per> = JsonMissing.of(),
-    ) : this(total, per, mutableMapOf())
+    ) : this(total, maxDistance, per, mutableMapOf())
 
     /**
      * Limits the total number of documents returned.
@@ -41,6 +45,14 @@ private constructor(
      *   unexpectedly missing or null (e.g. if the server responded with an unexpected value).
      */
     fun total(): Long = total.getRequired("total")
+
+    /**
+     * Maximum vector distance for returned results (inclusive). Only for vector `rank_by`.
+     *
+     * @throws TurbopufferInvalidDataException if the JSON field has an unexpected type (e.g. if the
+     *   server responded with an unexpected value).
+     */
+    fun maxDistance(): Optional<Double> = maxDistance.getOptional("max_distance")
 
     /**
      * Limits the number of documents with the same value for a set of attributes (the "limit key")
@@ -57,6 +69,15 @@ private constructor(
      * Unlike [total], this method doesn't throw if the JSON field has an unexpected type.
      */
     @JsonProperty("total") @ExcludeMissing fun _total(): JsonField<Long> = total
+
+    /**
+     * Returns the raw JSON value of [maxDistance].
+     *
+     * Unlike [maxDistance], this method doesn't throw if the JSON field has an unexpected type.
+     */
+    @JsonProperty("max_distance")
+    @ExcludeMissing
+    fun _maxDistance(): JsonField<Double> = maxDistance
 
     /**
      * Returns the raw JSON value of [per].
@@ -94,12 +115,14 @@ private constructor(
     class Builder internal constructor() {
 
         private var total: JsonField<Long>? = null
+        private var maxDistance: JsonField<Double> = JsonMissing.of()
         private var per: JsonField<Per> = JsonMissing.of()
         private var additionalProperties: MutableMap<String, JsonValue> = mutableMapOf()
 
         @JvmSynthetic
         internal fun from(limit: Limit) = apply {
             total = limit.total
+            maxDistance = limit.maxDistance
             per = limit.per
             additionalProperties = limit.additionalProperties.toMutableMap()
         }
@@ -114,6 +137,18 @@ private constructor(
          * method is primarily for setting the field to an undocumented or not yet supported value.
          */
         fun total(total: JsonField<Long>) = apply { this.total = total }
+
+        /** Maximum vector distance for returned results (inclusive). Only for vector `rank_by`. */
+        fun maxDistance(maxDistance: Double) = maxDistance(JsonField.of(maxDistance))
+
+        /**
+         * Sets [Builder.maxDistance] to an arbitrary JSON value.
+         *
+         * You should usually call [Builder.maxDistance] with a well-typed [Double] value instead.
+         * This method is primarily for setting the field to an undocumented or not yet supported
+         * value.
+         */
+        fun maxDistance(maxDistance: JsonField<Double>) = apply { this.maxDistance = maxDistance }
 
         /**
          * Limits the number of documents with the same value for a set of attributes (the "limit
@@ -161,7 +196,12 @@ private constructor(
          * @throws IllegalStateException if any required field is unset.
          */
         fun build(): Limit =
-            Limit(checkRequired("total", total), per, additionalProperties.toMutableMap())
+            Limit(
+                checkRequired("total", total),
+                maxDistance,
+                per,
+                additionalProperties.toMutableMap(),
+            )
     }
 
     private var validated: Boolean = false
@@ -180,6 +220,7 @@ private constructor(
         }
 
         total()
+        maxDistance()
         per().ifPresent { it.validate() }
         validated = true
     }
@@ -199,7 +240,9 @@ private constructor(
      */
     @JvmSynthetic
     internal fun validity(): Int =
-        (if (total.asKnown().isPresent) 1 else 0) + (per.asKnown().getOrNull()?.validity() ?: 0)
+        (if (total.asKnown().isPresent) 1 else 0) +
+            (if (maxDistance.asKnown().isPresent) 1 else 0) +
+            (per.asKnown().getOrNull()?.validity() ?: 0)
 
     /**
      * Limits the number of documents with the same value for a set of attributes (the "limit key")
@@ -437,14 +480,17 @@ private constructor(
 
         return other is Limit &&
             total == other.total &&
+            maxDistance == other.maxDistance &&
             per == other.per &&
             additionalProperties == other.additionalProperties
     }
 
-    private val hashCode: Int by lazy { Objects.hash(total, per, additionalProperties) }
+    private val hashCode: Int by lazy {
+        Objects.hash(total, maxDistance, per, additionalProperties)
+    }
 
     override fun hashCode(): Int = hashCode
 
     override fun toString() =
-        "Limit{total=$total, per=$per, additionalProperties=$additionalProperties}"
+        "Limit{total=$total, maxDistance=$maxDistance, per=$per, additionalProperties=$additionalProperties}"
 }
