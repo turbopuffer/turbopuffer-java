@@ -863,6 +863,7 @@ private constructor(
         private val includeAttributes: JsonField<IncludeAttributes>,
         private val limit: JsonField<TopLevelLimit>,
         private val offset: JsonField<Long>,
+        private val orderBy: JsonValue,
         private val rankBy: JsonField<RankBy>,
         private val topK: JsonField<Long>,
         private val additionalProperties: MutableMap<String, JsonValue>,
@@ -893,6 +894,7 @@ private constructor(
             @ExcludeMissing
             limit: JsonField<TopLevelLimit> = JsonMissing.of(),
             @JsonProperty("offset") @ExcludeMissing offset: JsonField<Long> = JsonMissing.of(),
+            @JsonProperty("order_by") @ExcludeMissing orderBy: JsonValue = JsonMissing.of(),
             @JsonProperty("rank_by") @ExcludeMissing rankBy: JsonField<RankBy> = JsonMissing.of(),
             @JsonProperty("top_k") @ExcludeMissing topK: JsonField<Long> = JsonMissing.of(),
         ) : this(
@@ -905,6 +907,7 @@ private constructor(
             includeAttributes,
             limit,
             offset,
+            orderBy,
             rankBy,
             topK,
             mutableMapOf(),
@@ -1001,6 +1004,16 @@ private constructor(
          *   the server responded with an unexpected value).
          */
         fun offset(): Optional<Long> = offset.getOptional("offset")
+
+        /**
+         * Alias of `rank_by`. Only one of the two can be set.
+         *
+         * This arbitrary value can be deserialized into a custom type using the `convert` method:
+         * ```java
+         * MyClass myObject = query.orderBy().convert(MyClass.class);
+         * ```
+         */
+        @JsonProperty("order_by") @ExcludeMissing fun _orderBy(): JsonValue = orderBy
 
         /**
          * How to rank the documents in the namespace.
@@ -1134,6 +1147,7 @@ private constructor(
             private var includeAttributes: JsonField<IncludeAttributes> = JsonMissing.of()
             private var limit: JsonField<TopLevelLimit> = JsonMissing.of()
             private var offset: JsonField<Long> = JsonMissing.of()
+            private var orderBy: JsonValue = JsonMissing.of()
             private var rankBy: JsonField<RankBy> = JsonMissing.of()
             private var topK: JsonField<Long> = JsonMissing.of()
             private var additionalProperties: MutableMap<String, JsonValue> = mutableMapOf()
@@ -1149,6 +1163,7 @@ private constructor(
                 includeAttributes = query.includeAttributes
                 limit = query.limit
                 offset = query.offset
+                orderBy = query.orderBy
                 rankBy = query.rankBy
                 topK = query.topK
                 additionalProperties = query.additionalProperties.toMutableMap()
@@ -1346,6 +1361,9 @@ private constructor(
              */
             fun offset(offset: JsonField<Long>) = apply { this.offset = offset }
 
+            /** Alias of `rank_by`. Only one of the two can be set. */
+            fun orderBy(orderBy: JsonValue) = apply { this.orderBy = orderBy }
+
             /**
              * Sets [Builder.rankBy] to an arbitrary JSON value.
              *
@@ -1402,6 +1420,7 @@ private constructor(
                     includeAttributes,
                     limit,
                     offset,
+                    orderBy,
                     rankBy,
                     topK,
                     additionalProperties.toMutableMap(),
@@ -1935,6 +1954,7 @@ private constructor(
                 includeAttributes == other.includeAttributes &&
                 limit == other.limit &&
                 offset == other.offset &&
+                orderBy == other.orderBy &&
                 rankBy == other.rankBy &&
                 topK == other.topK &&
                 additionalProperties == other.additionalProperties
@@ -1951,6 +1971,7 @@ private constructor(
                 includeAttributes,
                 limit,
                 offset,
+                orderBy,
                 rankBy,
                 topK,
                 additionalProperties,
@@ -1960,7 +1981,7 @@ private constructor(
         override fun hashCode(): Int = hashCode
 
         override fun toString() =
-            "Query{aggregateBy=$aggregateBy, computeAttributes=$computeAttributes, distanceMetric=$distanceMetric, excludeAttributes=$excludeAttributes, filters=$filters, groupBy=$groupBy, includeAttributes=$includeAttributes, limit=$limit, offset=$offset, rankBy=$rankBy, topK=$topK, additionalProperties=$additionalProperties}"
+            "Query{aggregateBy=$aggregateBy, computeAttributes=$computeAttributes, distanceMetric=$distanceMetric, excludeAttributes=$excludeAttributes, filters=$filters, groupBy=$groupBy, includeAttributes=$includeAttributes, limit=$limit, offset=$offset, orderBy=$orderBy, rankBy=$rankBy, topK=$topK, additionalProperties=$additionalProperties}"
     }
 
     /** The consistency level for a query. */

@@ -121,6 +121,7 @@ internal class NamespaceServiceTest {
                     .includeAttributes(true)
                     .limit(0L)
                     .offset(0L)
+                    .orderBy(JsonValue.from(mapOf<String, Any>()))
                     .rankBy(JsonValue.from(mapOf<String, Any>()))
                     .topK(0L)
                     .vectorEncoding(VectorEncoding.FLOAT)
@@ -187,6 +188,7 @@ internal class NamespaceServiceTest {
                             .includeAttributes(true)
                             .limit(0L)
                             .offset(0L)
+                            .orderBy(JsonValue.from(mapOf<String, Any>()))
                             .rankBy(JsonValue.from(mapOf<String, Any>()))
                             .topK(0L)
                             .build()
@@ -244,6 +246,7 @@ internal class NamespaceServiceTest {
                     .includeAttributes(true)
                     .limit(0L)
                     .offset(0L)
+                    .orderBy(JsonValue.from(mapOf<String, Any>()))
                     .rankBy(JsonValue.from(mapOf<String, Any>()))
                     .rerankBy(
                         RerankModelParams.builder()
