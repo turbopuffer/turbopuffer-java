@@ -142,12 +142,17 @@ private constructor(
     /**
      * Alias of `rank_by`. Only one of the two can be set.
      *
-     * This arbitrary value can be deserialized into a custom type using the `convert` method:
-     * ```java
-     * MyClass myObject = namespaceQueryParams.orderBy().convert(MyClass.class);
-     * ```
+     * @throws TurbopufferInvalidDataException if the JSON field has an unexpected type (e.g. if the
+     *   server responded with an unexpected value).
      */
-    fun _orderBy(): JsonValue = body._orderBy()
+    fun orderBy(): Optional<RankBy> = body.orderBy()
+
+    /**
+     * Alias of `rank_by`. Only one of the two can be set.
+     *
+     * Unlike [orderBy], this method doesn't throw if the JSON field has an unexpected type.
+     */
+    fun _orderBy(): JsonField<RankBy> = body._orderBy()
 
     /**
      * How to rank the documents in the namespace.
@@ -515,7 +520,7 @@ private constructor(
         fun offset(offset: JsonField<Long>) = apply { body.offset(offset) }
 
         /** Alias of `rank_by`. Only one of the two can be set. */
-        fun orderBy(orderBy: JsonValue) = apply { body.orderBy(orderBy) }
+        fun orderBy(orderBy: RankBy) = apply { body.orderBy(orderBy) }
 
         /** How to rank the documents in the namespace. */
         fun rankBy(rankBy: RankBy) = apply { body.rankBy(rankBy) }
@@ -716,7 +721,7 @@ private constructor(
         private val includeAttributes: JsonField<IncludeAttributes>,
         private val limit: JsonField<TopLevelLimit>,
         private val offset: JsonField<Long>,
-        private val orderBy: JsonValue,
+        private val orderBy: JsonField<RankBy>,
         private val rankBy: JsonField<RankBy>,
         private val rerankBy: JsonField<RerankModelParams>,
         private val topK: JsonField<Long>,
@@ -752,7 +757,7 @@ private constructor(
             @ExcludeMissing
             limit: JsonField<TopLevelLimit> = JsonMissing.of(),
             @JsonProperty("offset") @ExcludeMissing offset: JsonField<Long> = JsonMissing.of(),
-            @JsonProperty("order_by") @ExcludeMissing orderBy: JsonValue = JsonMissing.of(),
+            @JsonProperty("order_by") @ExcludeMissing orderBy: JsonField<RankBy> = JsonMissing.of(),
             @JsonProperty("rank_by") @ExcludeMissing rankBy: JsonField<RankBy> = JsonMissing.of(),
             @JsonProperty("rerank_by")
             @ExcludeMissing
@@ -883,12 +888,18 @@ private constructor(
         /**
          * Alias of `rank_by`. Only one of the two can be set.
          *
-         * This arbitrary value can be deserialized into a custom type using the `convert` method:
-         * ```java
-         * MyClass myObject = body.orderBy().convert(MyClass.class);
-         * ```
+         * @throws TurbopufferInvalidDataException if the JSON field has an unexpected type (e.g. if
+         *   the server responded with an unexpected value).
          */
-        @JsonProperty("order_by") @ExcludeMissing fun _orderBy(): JsonValue = orderBy
+        fun orderBy(): Optional<RankBy> = orderBy.getOptional("order_by")
+
+        /**
+         * Alias of `rank_by`. Only one of the two can be set.
+         *
+         * @throws TurbopufferInvalidDataException if the JSON field has an unexpected type (e.g. if
+         *   the server responded with an unexpected value).
+         */
+        @JsonProperty("order_by") @ExcludeMissing fun _orderBy(): JsonField<RankBy> = orderBy
 
         /**
          * How to rank the documents in the namespace.
@@ -1068,7 +1079,7 @@ private constructor(
             private var includeAttributes: JsonField<IncludeAttributes> = JsonMissing.of()
             private var limit: JsonField<TopLevelLimit> = JsonMissing.of()
             private var offset: JsonField<Long> = JsonMissing.of()
-            private var orderBy: JsonValue = JsonMissing.of()
+            private var orderBy: JsonField<RankBy> = JsonMissing.of()
             private var rankBy: JsonField<RankBy> = JsonMissing.of()
             private var rerankBy: JsonField<RerankModelParams> = JsonMissing.of()
             private var topK: JsonField<Long> = JsonMissing.of()
@@ -1300,7 +1311,16 @@ private constructor(
             fun offset(offset: JsonField<Long>) = apply { this.offset = offset }
 
             /** Alias of `rank_by`. Only one of the two can be set. */
-            fun orderBy(orderBy: JsonValue) = apply { this.orderBy = orderBy }
+            fun orderBy(orderBy: RankBy) = orderBy(JsonField.of(orderBy))
+
+            /**
+             * Sets [Builder.orderBy] to an arbitrary JSON value.
+             *
+             * You should usually call [Builder.orderBy] with a well-typed [RankBy] value instead.
+             * This method is primarily for setting the field to an undocumented or not yet
+             * supported value.
+             */
+            fun orderBy(orderBy: JsonField<RankBy>) = apply { this.orderBy = orderBy }
 
             /** How to rank the documents in the namespace. */
             fun rankBy(rankBy: RankBy) = rankBy(JsonField.of(rankBy))

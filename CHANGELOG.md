@@ -1,5 +1,15 @@
 # Changelog
 
+## [2.16.0](https://github.com/turbopuffer/turbopuffer-java/compare/v2.15.0...v2.16.0) (2026-12-21)
+
+
+### Features
+
+* spec: add order_by as an alias of rank_by ([37cd36a](https://github.com/turbopuffer/turbopuffer-java/commit/37cd36a4f47627708ac4dd92ee63c2c1e9e2d2cc))
+* support aggregate expressions and all aggregate functions ([#276](https://github.com/turbopuffer/turbopuffer-java/issues/276)) ([243a9fc](https://github.com/turbopuffer/turbopuffer-java/commit/243a9fc3ea7aaf8f2fd9240f3c6dc5d1d4c84885))
+* tpuf-engine: report percentage progress in `copy_from_namespace` ([68ba93a](https://github.com/turbopuffer/turbopuffer-java/commit/68ba93a5176986c6450d277bb11d7169e3097c2f))
+* type `orderBy` as `RankBy` ([#277](https://github.com/turbopuffer/turbopuffer-java/issues/277)) ([db058ad](https://github.com/turbopuffer/turbopuffer-java/commit/db058adbbb4b96181acd830822149a55e7475048))
+
 ## [2.15.0](https://github.com/turbopuffer/turbopuffer-java/compare/v2.14.0...v2.15.0) (2026-12-17)
 
 
