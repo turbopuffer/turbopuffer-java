@@ -14,10 +14,12 @@ internal class LimitTest {
         val limit =
             Limit.builder()
                 .total(0L)
+                .maxDistance(0.0)
                 .per(Limit.Per.builder().addAttribute("string").limit(0L).build())
                 .build()
 
         assertThat(limit.total()).isEqualTo(0L)
+        assertThat(limit.maxDistance()).contains(0.0)
         assertThat(limit.per())
             .contains(Limit.Per.builder().addAttribute("string").limit(0L).build())
     }
@@ -28,6 +30,7 @@ internal class LimitTest {
         val limit =
             Limit.builder()
                 .total(0L)
+                .maxDistance(0.0)
                 .per(Limit.Per.builder().addAttribute("string").limit(0L).build())
                 .build()
 
