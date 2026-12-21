@@ -31,6 +31,7 @@ internal class NamespaceQueryParamsTest {
             .includeAttributes(true)
             .limit(0L)
             .offset(0L)
+            .orderBy(JsonValue.from(mapOf<String, Any>()))
             .rankBy(JsonValue.from(mapOf<String, Any>()))
             .rerankBy(
                 RerankModelParams.builder()
@@ -76,6 +77,7 @@ internal class NamespaceQueryParamsTest {
                 .includeAttributes(true)
                 .limit(0L)
                 .offset(0L)
+                .orderBy(JsonValue.from(mapOf<String, Any>()))
                 .rankBy(JsonValue.from(mapOf<String, Any>()))
                 .rerankBy(
                     RerankModelParams.builder()
@@ -110,6 +112,7 @@ internal class NamespaceQueryParamsTest {
         assertThat(body.includeAttributes()).contains(IncludeAttributes.ofBool(true))
         assertThat(body.limit()).contains(NamespaceQueryParams.Limit.ofInteger(0L))
         assertThat(body.offset()).contains(0L)
+        assertThat(body._orderBy()).isEqualTo(JsonValue.from(mapOf<String, Any>()))
         assertThat(body._rankBy()).isEqualTo(JsonValue.from(mapOf<String, Any>()))
         assertThat(body.rerankBy())
             .contains(

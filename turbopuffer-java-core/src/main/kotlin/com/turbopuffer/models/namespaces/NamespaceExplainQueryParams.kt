@@ -132,6 +132,16 @@ private constructor(
     fun offset(): Optional<Long> = body.offset()
 
     /**
+     * Alias of `rank_by`. Only one of the two can be set.
+     *
+     * This arbitrary value can be deserialized into a custom type using the `convert` method:
+     * ```java
+     * MyClass myObject = namespaceExplainQueryParams.orderBy().convert(MyClass.class);
+     * ```
+     */
+    fun _orderBy(): JsonValue = body._orderBy()
+
+    /**
      * How to rank the documents in the namespace.
      *
      * This arbitrary value can be deserialized into a custom type using the `convert` method:
@@ -476,6 +486,9 @@ private constructor(
          */
         fun offset(offset: JsonField<Long>) = apply { body.offset(offset) }
 
+        /** Alias of `rank_by`. Only one of the two can be set. */
+        fun orderBy(orderBy: JsonValue) = apply { body.orderBy(orderBy) }
+
         /** How to rank the documents in the namespace. */
         fun rankBy(rankBy: JsonValue) = apply { body.rankBy(rankBy) }
 
@@ -663,6 +676,7 @@ private constructor(
         private val includeAttributes: JsonField<IncludeAttributes>,
         private val limit: JsonField<Limit>,
         private val offset: JsonField<Long>,
+        private val orderBy: JsonValue,
         private val rankBy: JsonValue,
         private val topK: JsonField<Long>,
         private val vectorEncoding: JsonField<VectorEncoding>,
@@ -695,6 +709,7 @@ private constructor(
             includeAttributes: JsonField<IncludeAttributes> = JsonMissing.of(),
             @JsonProperty("limit") @ExcludeMissing limit: JsonField<Limit> = JsonMissing.of(),
             @JsonProperty("offset") @ExcludeMissing offset: JsonField<Long> = JsonMissing.of(),
+            @JsonProperty("order_by") @ExcludeMissing orderBy: JsonValue = JsonMissing.of(),
             @JsonProperty("rank_by") @ExcludeMissing rankBy: JsonValue = JsonMissing.of(),
             @JsonProperty("top_k") @ExcludeMissing topK: JsonField<Long> = JsonMissing.of(),
             @JsonProperty("vector_encoding")
@@ -711,6 +726,7 @@ private constructor(
             includeAttributes,
             limit,
             offset,
+            orderBy,
             rankBy,
             topK,
             vectorEncoding,
@@ -809,6 +825,16 @@ private constructor(
          *   the server responded with an unexpected value).
          */
         fun offset(): Optional<Long> = offset.getOptional("offset")
+
+        /**
+         * Alias of `rank_by`. Only one of the two can be set.
+         *
+         * This arbitrary value can be deserialized into a custom type using the `convert` method:
+         * ```java
+         * MyClass myObject = body.orderBy().convert(MyClass.class);
+         * ```
+         */
+        @JsonProperty("order_by") @ExcludeMissing fun _orderBy(): JsonValue = orderBy
 
         /**
          * How to rank the documents in the namespace.
@@ -966,6 +992,7 @@ private constructor(
             private var includeAttributes: JsonField<IncludeAttributes> = JsonMissing.of()
             private var limit: JsonField<Limit> = JsonMissing.of()
             private var offset: JsonField<Long> = JsonMissing.of()
+            private var orderBy: JsonValue = JsonMissing.of()
             private var rankBy: JsonValue = JsonMissing.of()
             private var topK: JsonField<Long> = JsonMissing.of()
             private var vectorEncoding: JsonField<VectorEncoding> = JsonMissing.of()
@@ -983,6 +1010,7 @@ private constructor(
                 includeAttributes = body.includeAttributes
                 limit = body.limit
                 offset = body.offset
+                orderBy = body.orderBy
                 rankBy = body.rankBy
                 topK = body.topK
                 vectorEncoding = body.vectorEncoding
@@ -1185,6 +1213,9 @@ private constructor(
              */
             fun offset(offset: JsonField<Long>) = apply { this.offset = offset }
 
+            /** Alias of `rank_by`. Only one of the two can be set. */
+            fun orderBy(orderBy: JsonValue) = apply { this.orderBy = orderBy }
+
             /** How to rank the documents in the namespace. */
             fun rankBy(rankBy: JsonValue) = apply { this.rankBy = rankBy }
 
@@ -1251,6 +1282,7 @@ private constructor(
                     includeAttributes,
                     limit,
                     offset,
+                    orderBy,
                     rankBy,
                     topK,
                     vectorEncoding,
@@ -1332,6 +1364,7 @@ private constructor(
                 includeAttributes == other.includeAttributes &&
                 limit == other.limit &&
                 offset == other.offset &&
+                orderBy == other.orderBy &&
                 rankBy == other.rankBy &&
                 topK == other.topK &&
                 vectorEncoding == other.vectorEncoding &&
@@ -1350,6 +1383,7 @@ private constructor(
                 includeAttributes,
                 limit,
                 offset,
+                orderBy,
                 rankBy,
                 topK,
                 vectorEncoding,
@@ -1360,7 +1394,7 @@ private constructor(
         override fun hashCode(): Int = hashCode
 
         override fun toString() =
-            "Body{aggregateBy=$aggregateBy, computeAttributes=$computeAttributes, consistency=$consistency, distanceMetric=$distanceMetric, excludeAttributes=$excludeAttributes, filters=$filters, groupBy=$groupBy, includeAttributes=$includeAttributes, limit=$limit, offset=$offset, rankBy=$rankBy, topK=$topK, vectorEncoding=$vectorEncoding, additionalProperties=$additionalProperties}"
+            "Body{aggregateBy=$aggregateBy, computeAttributes=$computeAttributes, consistency=$consistency, distanceMetric=$distanceMetric, excludeAttributes=$excludeAttributes, filters=$filters, groupBy=$groupBy, includeAttributes=$includeAttributes, limit=$limit, offset=$offset, orderBy=$orderBy, rankBy=$rankBy, topK=$topK, vectorEncoding=$vectorEncoding, additionalProperties=$additionalProperties}"
     }
 
     /** Aggregations to compute over all documents in the namespace that match the filters. */
