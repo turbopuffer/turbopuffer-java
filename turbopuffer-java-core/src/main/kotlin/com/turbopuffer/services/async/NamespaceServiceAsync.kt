@@ -8,6 +8,8 @@ import com.turbopuffer.core.http.HttpResponseFor
 import com.turbopuffer.models.namespaces.CopyFromNamespaceOperation
 import com.turbopuffer.models.namespaces.NamespaceBranchFromParams
 import com.turbopuffer.models.namespaces.NamespaceBranchFromResponse
+import com.turbopuffer.models.namespaces.NamespaceCancelCopyFromParams
+import com.turbopuffer.models.namespaces.NamespaceCancelOperationParams
 import com.turbopuffer.models.namespaces.NamespaceCopyFromParams
 import com.turbopuffer.models.namespaces.NamespaceCopyFromResponse
 import com.turbopuffer.models.namespaces.NamespaceDeleteAllParams
@@ -35,6 +37,7 @@ import com.turbopuffer.models.namespaces.NamespaceUpdateSchemaParams
 import com.turbopuffer.models.namespaces.NamespaceUpdateSchemaResponse
 import com.turbopuffer.models.namespaces.NamespaceWriteParams
 import com.turbopuffer.models.namespaces.NamespaceWriteResponse
+import com.turbopuffer.models.namespaces.OperationCancellation
 import java.util.concurrent.CompletableFuture
 import java.util.function.Consumer
 
@@ -65,6 +68,93 @@ interface NamespaceServiceAsync {
         params: NamespaceBranchFromParams,
         requestOptions: RequestOptions = RequestOptions.none(),
     ): CompletableFuture<NamespaceBranchFromResponse>
+
+    /**
+     * Request cancellation of an asynchronous copy. Only `copy_from_namespace` supports
+     * cancellation currently. Requires write access to the destination namespace. Poll with the
+     * same token to check the outcome. A canceled copy has `result.error.status_code` set to 410.
+     * The copy can still succeed if it finishes before cancellation takes effect. Cancellation does
+     * not undo committed writes or their charges.
+     */
+    fun cancelCopyFrom(token: String): CompletableFuture<OperationCancellation> =
+        cancelCopyFrom(token, NamespaceCancelCopyFromParams.none())
+
+    /** @see cancelCopyFrom */
+    fun cancelCopyFrom(
+        token: String,
+        params: NamespaceCancelCopyFromParams = NamespaceCancelCopyFromParams.none(),
+        requestOptions: RequestOptions = RequestOptions.none(),
+    ): CompletableFuture<OperationCancellation> =
+        cancelCopyFrom(params.toBuilder().token(token).build(), requestOptions)
+
+    /** @see cancelCopyFrom */
+    fun cancelCopyFrom(
+        token: String,
+        params: NamespaceCancelCopyFromParams = NamespaceCancelCopyFromParams.none(),
+    ): CompletableFuture<OperationCancellation> =
+        cancelCopyFrom(token, params, RequestOptions.none())
+
+    /** @see cancelCopyFrom */
+    fun cancelCopyFrom(
+        params: NamespaceCancelCopyFromParams,
+        requestOptions: RequestOptions = RequestOptions.none(),
+    ): CompletableFuture<OperationCancellation>
+
+    /** @see cancelCopyFrom */
+    fun cancelCopyFrom(
+        params: NamespaceCancelCopyFromParams
+    ): CompletableFuture<OperationCancellation> = cancelCopyFrom(params, RequestOptions.none())
+
+    /** @see cancelCopyFrom */
+    fun cancelCopyFrom(
+        token: String,
+        requestOptions: RequestOptions,
+    ): CompletableFuture<OperationCancellation> =
+        cancelCopyFrom(token, NamespaceCancelCopyFromParams.none(), requestOptions)
+
+    /**
+     * Request cancellation of an asynchronous operation. Requires write access to the namespace.
+     * Currently, only `copy_from_namespace` supports cancellation. Other operation types return
+     * HTTP 400. The operation can finish before cancellation takes effect. Poll with the same token
+     * until `status` is `finished`. If the operation was canceled, `result.error.status_code`
+     * is 410. Cancellation does not undo committed writes or their charges. See
+     * https://turbopuffer.com/docs/api-overview#canceling-an-operation.
+     */
+    fun cancelOperation(token: String): CompletableFuture<OperationCancellation> =
+        cancelOperation(token, NamespaceCancelOperationParams.none())
+
+    /** @see cancelOperation */
+    fun cancelOperation(
+        token: String,
+        params: NamespaceCancelOperationParams = NamespaceCancelOperationParams.none(),
+        requestOptions: RequestOptions = RequestOptions.none(),
+    ): CompletableFuture<OperationCancellation> =
+        cancelOperation(params.toBuilder().token(token).build(), requestOptions)
+
+    /** @see cancelOperation */
+    fun cancelOperation(
+        token: String,
+        params: NamespaceCancelOperationParams = NamespaceCancelOperationParams.none(),
+    ): CompletableFuture<OperationCancellation> =
+        cancelOperation(token, params, RequestOptions.none())
+
+    /** @see cancelOperation */
+    fun cancelOperation(
+        params: NamespaceCancelOperationParams,
+        requestOptions: RequestOptions = RequestOptions.none(),
+    ): CompletableFuture<OperationCancellation>
+
+    /** @see cancelOperation */
+    fun cancelOperation(
+        params: NamespaceCancelOperationParams
+    ): CompletableFuture<OperationCancellation> = cancelOperation(params, RequestOptions.none())
+
+    /** @see cancelOperation */
+    fun cancelOperation(
+        token: String,
+        requestOptions: RequestOptions,
+    ): CompletableFuture<OperationCancellation> =
+        cancelOperation(token, NamespaceCancelOperationParams.none(), requestOptions)
 
     /**
      * Copy all documents from another namespace into this one. See
@@ -284,8 +374,8 @@ interface NamespaceServiceAsync {
 
     /**
      * Start copying all documents from another namespace into this one. Returns an operation token
-     * without waiting for the copy to finish. Use the token to poll for progress and the result.
-     * See https://turbopuffer.com/docs/api-overview#asynchronous-requests.
+     * without waiting for the copy to finish. Use the token to poll for progress and the result or
+     * to request cancellation. See https://turbopuffer.com/docs/api-overview#asynchronous-requests.
      */
     fun startCopyFrom(
         params: NamespaceStartCopyFromParams
@@ -420,6 +510,93 @@ interface NamespaceServiceAsync {
             params: NamespaceBranchFromParams,
             requestOptions: RequestOptions = RequestOptions.none(),
         ): CompletableFuture<HttpResponseFor<NamespaceBranchFromResponse>>
+
+        /**
+         * Returns a raw HTTP response for `delete
+         * /v1/namespaces/{namespace}/operations/{token}?stainless_overload=cancelCopyFrom`, but is
+         * otherwise the same as [NamespaceServiceAsync.cancelCopyFrom].
+         */
+        fun cancelCopyFrom(
+            token: String
+        ): CompletableFuture<HttpResponseFor<OperationCancellation>> =
+            cancelCopyFrom(token, NamespaceCancelCopyFromParams.none())
+
+        /** @see cancelCopyFrom */
+        fun cancelCopyFrom(
+            token: String,
+            params: NamespaceCancelCopyFromParams = NamespaceCancelCopyFromParams.none(),
+            requestOptions: RequestOptions = RequestOptions.none(),
+        ): CompletableFuture<HttpResponseFor<OperationCancellation>> =
+            cancelCopyFrom(params.toBuilder().token(token).build(), requestOptions)
+
+        /** @see cancelCopyFrom */
+        fun cancelCopyFrom(
+            token: String,
+            params: NamespaceCancelCopyFromParams = NamespaceCancelCopyFromParams.none(),
+        ): CompletableFuture<HttpResponseFor<OperationCancellation>> =
+            cancelCopyFrom(token, params, RequestOptions.none())
+
+        /** @see cancelCopyFrom */
+        fun cancelCopyFrom(
+            params: NamespaceCancelCopyFromParams,
+            requestOptions: RequestOptions = RequestOptions.none(),
+        ): CompletableFuture<HttpResponseFor<OperationCancellation>>
+
+        /** @see cancelCopyFrom */
+        fun cancelCopyFrom(
+            params: NamespaceCancelCopyFromParams
+        ): CompletableFuture<HttpResponseFor<OperationCancellation>> =
+            cancelCopyFrom(params, RequestOptions.none())
+
+        /** @see cancelCopyFrom */
+        fun cancelCopyFrom(
+            token: String,
+            requestOptions: RequestOptions,
+        ): CompletableFuture<HttpResponseFor<OperationCancellation>> =
+            cancelCopyFrom(token, NamespaceCancelCopyFromParams.none(), requestOptions)
+
+        /**
+         * Returns a raw HTTP response for `delete /v1/namespaces/{namespace}/operations/{token}`,
+         * but is otherwise the same as [NamespaceServiceAsync.cancelOperation].
+         */
+        fun cancelOperation(
+            token: String
+        ): CompletableFuture<HttpResponseFor<OperationCancellation>> =
+            cancelOperation(token, NamespaceCancelOperationParams.none())
+
+        /** @see cancelOperation */
+        fun cancelOperation(
+            token: String,
+            params: NamespaceCancelOperationParams = NamespaceCancelOperationParams.none(),
+            requestOptions: RequestOptions = RequestOptions.none(),
+        ): CompletableFuture<HttpResponseFor<OperationCancellation>> =
+            cancelOperation(params.toBuilder().token(token).build(), requestOptions)
+
+        /** @see cancelOperation */
+        fun cancelOperation(
+            token: String,
+            params: NamespaceCancelOperationParams = NamespaceCancelOperationParams.none(),
+        ): CompletableFuture<HttpResponseFor<OperationCancellation>> =
+            cancelOperation(token, params, RequestOptions.none())
+
+        /** @see cancelOperation */
+        fun cancelOperation(
+            params: NamespaceCancelOperationParams,
+            requestOptions: RequestOptions = RequestOptions.none(),
+        ): CompletableFuture<HttpResponseFor<OperationCancellation>>
+
+        /** @see cancelOperation */
+        fun cancelOperation(
+            params: NamespaceCancelOperationParams
+        ): CompletableFuture<HttpResponseFor<OperationCancellation>> =
+            cancelOperation(params, RequestOptions.none())
+
+        /** @see cancelOperation */
+        fun cancelOperation(
+            token: String,
+            requestOptions: RequestOptions,
+        ): CompletableFuture<HttpResponseFor<OperationCancellation>> =
+            cancelOperation(token, NamespaceCancelOperationParams.none(), requestOptions)
 
         /**
          * Returns a raw HTTP response for `post
